@@ -166,7 +166,7 @@ function AdminLayout() {
 
   async function signOut() {
     await supabase.auth.signOut();
-    nav({ to: "/auth" });
+    nav({ to: "/auth", replace: true });
   }
 
   const footer = (c = false) => (
@@ -235,8 +235,8 @@ function AdminLayout() {
             <PanelLeftOpen className="h-4 w-4" />
           </Button>
         )}
-        {!collapsed && (
-          <div className="mx-3 mt-3 rounded-md border border-sidebar-border px-3 py-2">
+        {!collapsed && BRAND.demoMode && (
+          <div className="mx-3 mt-3 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-2">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky">
               Demo workspace
             </p>
@@ -261,7 +261,7 @@ function AdminLayout() {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-surface/95 px-4 backdrop-blur md:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-surface/80 px-4 backdrop-blur-xl backdrop-saturate-150 md:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="ghost"
@@ -309,30 +309,34 @@ function AdminLayout() {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" disabled={resetting}>
-                  {resetting ? <Loader2 className="animate-spin" /> : <RotateCcw />}
-                  <span className="hidden sm:inline">Reset demo</span>
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Reset the demo workspace?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    All leads, customers, quotes and appointments return to the original seeded
-                    state. Anything created during this session is removed.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={doReset}>Reset demo</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            <div className="hidden md:block">
-              <RunDemoButton />
-            </div>
+            {BRAND.demoMode && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" disabled={resetting}>
+                    {resetting ? <Loader2 className="animate-spin" /> : <RotateCcw />}
+                    <span className="hidden sm:inline">Reset demo</span>
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reset the demo workspace?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      All leads, customers, quotes and appointments return to the original seeded
+                      state. Anything created during this session is removed.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={doReset}>Reset demo</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+            {BRAND.demoMode && (
+              <div className="hidden md:block">
+                <RunDemoButton />
+              </div>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary" size="icon" aria-label="Profile menu">
@@ -341,7 +345,10 @@ function AdminLayout() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
-                  <Link to="/admin/settings">Account settings</Link>
+                  <Link to="/account">My account</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/admin/settings">Business settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={signOut}>Sign out</DropdownMenuItem>
               </DropdownMenuContent>

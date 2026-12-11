@@ -6,8 +6,19 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "motion/react";
-import { ArrowRight, ArrowUp, Instagram, MapPin, Menu, Moon, Sun, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  Instagram,
+  MapPin,
+  Menu,
+  Moon,
+  Sun,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease } from "./anim";
@@ -107,7 +118,25 @@ function useActiveSection() {
   return active;
 }
 
+/** "/account" when signed in, else "/auth". Resolved after mount so SSR markup stays stable. */
+function useAccountLink() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSignedIn(!!data.session))
+      .catch(() => {});
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return {
+    to: signedIn ? ("/account" as const) : ("/auth" as const),
+    label: signedIn ? "Account" : "Sign in",
+  };
+}
+
 function Nav() {
+  const account = useAccountLink();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -192,6 +221,14 @@ function Nav() {
           transition={{ duration: 0.7, ease, delay: 0.55 }}
         >
           <ThemeToggle className="hidden sm:inline-flex" />
+          <Link
+            to={account.to}
+            title={account.label}
+            className="hidden size-11 place-items-center rounded-full text-s-muted transition-colors hover:bg-s-ink/[0.07] hover:text-s-ink md:grid"
+          >
+            <UserRound className="size-5" aria-hidden />
+            <span className="sr-only">{account.label}</span>
+          </Link>
           <Link to="/book" className="s-btn s-btn-solid s-btn-shine hidden min-h-11 sm:inline-flex">
             Book now <ArrowRight aria-hidden />
           </Link>
@@ -245,6 +282,19 @@ function Nav() {
                   </Link>
                 </motion.li>
               ))}
+              <motion.li
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, ease, delay: 0.05 + NAV.length * 0.05 }}
+              >
+                <Link
+                  to={account.to}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 rounded-2xl px-4 py-3 text-lg font-bold"
+                >
+                  <UserRound className="size-5 text-s-brand" aria-hidden /> {account.label}
+                </Link>
+              </motion.li>
             </ul>
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-s-line px-2 pt-4">
               <ThemeToggle />
@@ -322,8 +372,8 @@ function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/admin" className="hover:text-s-ink">
-                Owner dashboard
+              <Link to="/auth" className="hover:text-s-ink">
+                Sign in
               </Link>
             </li>
           </ul>
@@ -347,10 +397,18 @@ function Footer() {
 }
 
 /** Public site frame: theme scope, glass nav, footer. */
-export function SiteShell({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
+export function SiteShell({
+  children,
+  footer = true,
+  className,
+}: {
+  children: ReactNode;
+  footer?: boolean;
+  className?: string;
+}) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="site min-h-screen font-sans">
+      <div className={cn("site min-h-screen font-sans", className)}>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-s-solid focus:px-4 focus:py-2 focus:text-s-on-solid"

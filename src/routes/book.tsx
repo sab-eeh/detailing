@@ -26,18 +26,19 @@ export const Route = createFileRoute("/book")({
 function BookPage() {
   const { service } = Route.useSearch();
   return (
-    <SiteShell>
-      <div id="booking" className="scroll-mt-24 px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
-        <header className="mx-auto max-w-3xl text-center">
+    // Bottom padding clears the fixed booking bar on phones and tablets.
+    <SiteShell className="pb-28 lg:pb-0">
+      <div id="booking" className="scroll-mt-24 px-3 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-40">
+        <header className="mx-auto max-w-3xl px-2 text-center">
           <p className="s-eyebrow">Online booking</p>
           <h1 className="mt-4 text-[clamp(2.3rem,5vw,4rem)] font-extrabold leading-[1.02]">
             Book your detail in under 2 minutes.
           </h1>
           <p className="mt-4 text-lg text-s-muted">
-            Pick your vehicle, choose a service and a time — no payment required now.
+            Pick your vehicle, services and a time. No payment needed to book.
           </p>
         </header>
-        <div className="mx-auto mt-12 max-w-7xl">
+        <div className="mx-auto mt-10 max-w-7xl sm:mt-12">
           <BookFlow initialService={service} />
         </div>
       </div>

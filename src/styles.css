@@ -250,20 +250,47 @@
 
 /* Scoped owner workspace: the public website retains its own editorial style. */
 .admin-workspace {
-  --radius: 0.625rem;
-  --background: oklch(0.978 0.003 260);
-  --foreground: oklch(0.286 0.055 255);
-  --navy: oklch(0.286 0.055 255);
-  --slate: oklch(0.51 0.027 255);
+  /* Owner workspace in the brand palette: graphite ink, black sidebar, metallic gold actions. */
+  --radius: 0.75rem;
+  --background: #f5f5f3;
+  --foreground: #16171a;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --navy: #16171a;
+  --navy-deep: #0c0c0e;
+  --navy-foreground: #f4f4f5;
+  --navy-muted: #9a9ca3;
+  --slate: #5d616a;
+  --mist: #d4d4d8;
+  --sky: #d9a92b;
   --muted-foreground: var(--slate);
-  --muted: oklch(0.964 0.004 255);
-  --border: oklch(0.935 0.009 255);
-  --input: var(--border);
-  --primary: oklch(0.546 0.215 263);
-  --success: oklch(0.626 0.132 158);
-  --warning: oklch(0.754 0.141 76);
-  --destructive: oklch(0.609 0.187 25);
-  --sidebar: oklch(0.226 0.044 258);
+  --muted: #f0f0ee;
+  --border: #e7e7e4;
+  --input: #dcdcd8;
+  --primary: #8a6400;
+  --primary-foreground: #ffffff;
+  --ring: #b8860b;
+  --accent: #fbf3dc;
+  --accent-foreground: #6b4e00;
+  --secondary: #f0f0ee;
+  --secondary-foreground: #16171a;
+  --info-soft: #f1f1ef;
+  --success: #12805c;
+  --warning: #b7791f;
+  --destructive: #d23f31;
+  --chart-1: #c8971a;
+  --chart-2: #52525b;
+  --chart-3: #16171a;
+  --chart-4: #d4d4d8;
+  --chart-5: #a1a1aa;
+  --sidebar: #0c0c0e;
+  --sidebar-foreground: #b4b6bc;
+  --sidebar-primary: #f2c230;
+  --sidebar-primary-foreground: #0c0c0e;
+  --sidebar-accent: #1c1c20;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #26262b;
+  --sidebar-ring: #f2c230;
 }
 .admin-workspace :is(h1, h2, h3, p, span, th, label, a) {
   letter-spacing: 0;
@@ -339,7 +366,8 @@
   --s-glass-shadow: 0 10px 40px rgb(15 17 20 / 0.1);
   --s-glass-hi: rgb(255 255 255 / 0.9);
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.theme-dark {
   --s-bg: #070708;
   --s-card: #121214;
   --s-card-2: #1a1a1d;

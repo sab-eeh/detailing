@@ -1,151 +1,355 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, Loader2, Lock, Mail, MailCheck, User } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import { Button } from "@/components/ui/button";
-import { Field, inputCls } from "@/components/site/Wizard";
-import { DetailingMark } from "@/components/admin/DetailingMark";
+import {
+  AuthField,
+  AuthShell,
+  GoogleIcon,
+  PasswordField,
+  PasswordStrength,
+} from "@/components/site/auth/AuthShell";
+import { ease } from "@/components/site/anim";
+import { authMessage, googleAuthEnabled, homeFor } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
+import { cn } from "@/lib/utils";
+
+type Mode = "signin" | "signup" | "forgot";
+type Search = { mode?: Mode; redirect?: string };
 
 export const Route = createFileRoute("/auth")({
+  ssr: false,
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    ...(s["mode"] === "signup" || s["mode"] === "forgot" ? { mode: s["mode"] } : {}),
+    ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: `Sign in — ${BRAND.productName}` },
-      {
-        name: "description",
-        content: `Sign in to the ${BRAND.productName} detailing business dashboard demo.`,
-      },
-      { property: "og:title", content: `Sign in — ${BRAND.productName}` },
-      { property: "og:description", content: "Business dashboard sign-in." },
+      { name: "description", content: `Sign in or create your ${BRAND.productName} account.` },
       { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
 });
 
+const COPY: Record<Mode, { heading: string; lead: string }> = {
+  signin: {
+    heading: "Welcome back",
+    lead: "Sign in to manage bookings, customers and vehicles.",
+  },
+  signup: {
+    heading: "Create your account",
+    lead: "Save your details so booking your next detail takes seconds.",
+  },
+  forgot: {
+    heading: "Reset your password",
+    lead: "Enter the email you signed up with and we'll send you a reset link.",
+  },
+};
+
 function AuthPage() {
   const nav = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const { mode = "signin", redirect } = Route.useSearch();
+  const setMode = (m: Mode) =>
+    nav({
+      to: "/auth",
+      search: { ...(m === "signin" ? {} : { mode: m }), redirect },
+      replace: true,
+    });
+
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+    form?: string;
+  }>({});
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<null | "confirm" | "reset">(null);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  // Already signed in (or just back from Google): go straight to the right place.
+  useEffect(() => {
+    let live = true;
+    const go = async (userId: string) => {
+      const to = await homeFor(userId, redirect);
+      if (live) nav({ to, replace: true });
+    };
+    supabase.auth.getSession().then(({ data }) => data.session && go(data.session.user.id));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) go(session.user.id);
+    });
+    return () => {
+      live = false;
+      data.subscription.unsubscribe();
+    };
+  }, [nav, redirect]);
+
+  useEffect(() => {
+    setErrors({});
+    setSent(null);
+  }, [mode]);
+
+  function validate() {
+    const e: typeof errors = {};
+    if (mode === "signup" && !name.trim()) e.name = "Enter your name.";
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = "Enter a valid email address.";
+    if (mode !== "forgot" && password.length < 8) e.password = "Use at least 8 characters.";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function submit(ev: FormEvent) {
+    ev.preventDefault();
+    if (!validate()) return;
     setBusy(true);
+    const addr = email.trim();
     try {
-      if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (mode === "signin") {
+        const { error } = await supabase.auth.signInWithPassword({ email: addr, password });
         if (error) throw error;
-        nav({ to: "/admin" });
-      } else {
+        return; // keep the button busy; onAuthStateChange routes the user
+      } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: addr,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth`,
+          },
         });
         if (error) throw error;
-        if (data.session) nav({ to: "/admin" });
-        else toast.success("Check your email to confirm your account, then sign in.");
+        if (!data.session) setSent("confirm");
+      } else {
+        const { error } = await supabase.auth.resetPasswordForEmail(addr, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        });
+        if (error) throw error;
+        setSent("reset");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Sign-in failed");
-    } finally {
-      setBusy(false);
+      setErrors({ form: authMessage(err) });
     }
+    setBusy(false);
+  }
+
+  async function resend() {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth` },
+    });
+    if (error) toast.error(authMessage(error));
+    else toast.success("Confirmation email sent again.");
   }
 
   async function google() {
-    const r = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/auth`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ""}`,
+      },
     });
-    if (r.error) return toast.error("Google sign-in failed");
-    if (r.redirected) return;
-    nav({ to: "/admin" });
+    if (error) toast.error(authMessage(error));
+  }
+
+  const copy = COPY[mode];
+
+  if (sent) {
+    return (
+      <AuthShell
+        heading={sent === "confirm" ? "Check your inbox" : "Reset link sent"}
+        lead={
+          <>
+            We sent a link to <strong className="text-s-ink">{email.trim()}</strong>.{" "}
+            {sent === "confirm"
+              ? "Open it to confirm your account, then sign in."
+              : "Open it on this device to choose a new password."}
+          </>
+        }
+      >
+        <motion.div
+          initial={{ scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="grid size-16 place-items-center rounded-2xl bg-s-brand/15 text-s-brand"
+        >
+          <MailCheck className="size-8" aria-hidden />
+        </motion.div>
+        <p className="mt-6 text-sm text-s-muted">
+          Nothing there after a minute? Check spam, or{" "}
+          {sent === "confirm" ? (
+            <button
+              type="button"
+              onClick={resend}
+              className="font-semibold text-s-brand hover:underline"
+            >
+              send it again
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSent(null)}
+              className="font-semibold text-s-brand hover:underline"
+            >
+              try another email
+            </button>
+          )}
+          .
+        </p>
+        <button
+          type="button"
+          onClick={() => setMode("signin")}
+          className="s-btn s-btn-ghost mt-8 w-full"
+        >
+          Back to sign in
+        </button>
+      </AuthShell>
+    );
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-navy p-12 text-navy-foreground lg:flex">
-        <DetailingMark className="self-start" />
-        <div>
-          <p className="eyebrow text-sky">Detailing Business Operating System</p>
-          <p className="mt-4 max-w-md font-display text-5xl leading-tight">
-            One connected system for capturing, managing, converting, and retaining detailing
-            customers.
-          </p>
-          <p className="mt-6 text-sm tracking-[0.2em] text-navy-muted">
-            CAPTURE → MANAGE → CONVERT → RETAIN
-          </p>
-        </div>
-        <p className="text-xs text-navy-muted">Demo environment · {BRAND.footerAttribution}</p>
-      </div>
-      <div className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <div className="text-navy lg:hidden">
-            <DetailingMark dark />
-          </div>
-          <h1 className="mt-8 font-display text-4xl text-navy">
-            {mode === "in" ? "Sign in" : "Create account"}
-          </h1>
-          <p className="mt-2 text-sm text-slate">Access the {BRAND.productName} demo workspace.</p>
-          <Button variant="outline" className="mt-8 h-11 w-full" onClick={google}>
-            Continue with Google
-          </Button>
-          <div className="my-6 flex items-center gap-3 text-xs text-slate">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <form onSubmit={submit} className="space-y-4">
-            <Field label="Email" htmlFor="email">
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                className={inputCls}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </Field>
-            <Field label="Password" htmlFor="pw">
-              <input
-                id="pw"
-                type="password"
-                required
-                minLength={8}
-                autoComplete={mode === "in" ? "current-password" : "new-password"}
-                className={inputCls}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Field>
-            <Button type="submit" className="h-11 w-full" disabled={busy}>
-              {busy && <Loader2 className="animate-spin" />}
-              {mode === "in" ? "Sign in" : "Create account"}
-            </Button>
-          </form>
-          <p className="mt-6 text-center text-sm text-slate">
-            {mode === "in" ? "New here? " : "Have an account? "}
+    <AuthShell heading={copy.heading} lead={copy.lead}>
+      {mode !== "forgot" && (
+        <div
+          role="tablist"
+          aria-label="Account"
+          className="relative mb-7 grid grid-cols-2 rounded-full border border-s-line bg-s-card p-1"
+        >
+          {(["signin", "signup"] as const).map((m) => (
             <button
-              className="font-semibold text-primary"
-              onClick={() => setMode(mode === "in" ? "up" : "in")}
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={cn(
+                "relative z-10 h-10 rounded-full text-sm font-bold transition-colors duration-300",
+                mode === m ? "text-s-on-solid" : "text-s-muted hover:text-s-ink",
+              )}
             >
-              {mode === "in" ? "Create an account" : "Sign in"}
+              {mode === m && (
+                <motion.span
+                  layoutId="auth-tab"
+                  className="absolute inset-0 -z-10 rounded-full bg-s-solid"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              {m === "signin" ? "Sign in" : "Create account"}
             </button>
-          </p>
-          <p className="mt-10 text-center text-xs">
-            <Link to="/" className="text-slate hover:text-navy">
-              ← Back to the demo website
-            </Link>
-          </p>
+          ))}
         </div>
-      </div>
-    </div>
+      )}
+
+      {googleAuthEnabled && mode !== "forgot" && (
+        <>
+          <button type="button" onClick={google} className="s-btn s-btn-ghost w-full">
+            <GoogleIcon /> Continue with Google
+          </button>
+          <div className="my-6 flex items-center gap-3 text-xs text-s-muted">
+            <span className="h-px flex-1 bg-s-line" /> or with email{" "}
+            <span className="h-px flex-1 bg-s-line" />
+          </div>
+        </>
+      )}
+
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <AnimatePresence initial={false}>
+          {mode === "signup" && (
+            <motion.div
+              key="name"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease }}
+              className="overflow-hidden"
+            >
+              <AuthField
+                label="Full name"
+                icon={User}
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                error={errors.name}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AuthField
+          label="Email"
+          icon={Mail}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        {mode !== "forgot" && (
+          <div>
+            <PasswordField
+              label="Password"
+              icon={Lock}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+              hint={
+                mode === "signin" ? (
+                  <button
+                    type="button"
+                    onClick={() => setMode("forgot")}
+                    className="text-sm font-semibold text-s-brand hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                ) : undefined
+              }
+            />
+            {mode === "signup" && <PasswordStrength value={password} />}
+          </div>
+        )}
+
+        {errors.form && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-300"
+          >
+            {errors.form}
+          </p>
+        )}
+
+        <button type="submit" disabled={busy} className="s-btn s-btn-brand s-btn-shine w-full">
+          {busy && <Loader2 className="animate-spin" aria-hidden />}
+          {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+          {!busy && <ArrowRight aria-hidden />}
+        </button>
+      </form>
+
+      <p className="mt-8 text-center text-sm text-s-muted">
+        {mode === "forgot" ? (
+          <button
+            type="button"
+            onClick={() => setMode("signin")}
+            className="font-semibold text-s-ink hover:text-s-brand"
+          >
+            Back to sign in
+          </button>
+        ) : (
+          <>
+            Just want a detail?{" "}
+            <Link to="/book" className="font-semibold text-s-ink hover:text-s-brand">
+              Book without an account
+            </Link>
+          </>
+        )}
+      </p>
+    </AuthShell>
   );
 }

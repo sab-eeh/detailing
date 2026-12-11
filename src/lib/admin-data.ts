@@ -32,7 +32,8 @@ export type AutomationRun = T<"automation_runs"> & {
   customer: Customer | null;
 };
 
-const LIVE = { refetchInterval: 8000 } as const;
+// Poll for new public bookings; paused automatically while the tab is hidden.
+const LIVE = { refetchInterval: 20_000 } as const;
 
 async function q<R>(
   p: PromiseLike<{ data: R | null; error: { message: string } | null }>,

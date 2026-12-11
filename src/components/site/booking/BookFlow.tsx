@@ -6,8 +6,12 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  CalendarPlus,
   Car,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   CircleCheck,
   Clock,
   Loader2,
@@ -15,9 +19,11 @@ import {
   RotateCcw,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
+import { businessLocalToIso } from "@/lib/booking-validation";
 import { useServiceCatalog } from "@/lib/catalog";
 import { money, TZ } from "@/lib/format";
 import {
@@ -28,13 +34,16 @@ import {
   VEHICLE_SIZES,
   type VehicleSizeId,
 } from "@/lib/knowledge";
+import { BRAND } from "@/lib/brand";
 import { createBooking, getAvailability } from "@/lib/public.functions";
 import { cn } from "@/lib/utils";
 import { ease, Img } from "../anim";
 import { VehicleArt } from "./VehicleArt";
 
-const STEPS = ["Vehicle", "Service", "Date & Time", "Your Details", "Confirm"] as const;
+const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
+const LAST = STEPS.length - 1;
 const MAX_VISIT_HOURS = 10;
+const DRAFT_KEY = "kadin-booking-draft";
 const SERVICE_IMAGES: Record<string, string> = {
   "full-detail": "gallery-c63",
   "ceramic-coating": "gallery-corvette",
@@ -64,18 +73,39 @@ type Form = {
 type TextField =
   "firstName" | "lastName" | "email" | "phone" | "year" | "make" | "model" | "color" | "notes";
 
+const EMPTY: Form = {
+  size: null,
+  services: [],
+  addons: [],
+  date: "",
+  time: "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  year: "",
+  make: "",
+  model: "",
+  color: "",
+  notes: "",
+};
+
+const MAX_YEAR = new Date().getFullYear() + 1;
 const detailsSchema = z.object({
-  firstName: z.string().trim().min(1, "Required"),
-  lastName: z.string().trim().min(1, "Required"),
+  firstName: z.string().trim().min(1, "Enter your first name"),
+  lastName: z.string().trim().min(1, "Enter your last name"),
   email: z.string().trim().email("Enter a valid email"),
-  phone: z.string().trim().min(7, "Enter a valid phone number"),
+  phone: z
+    .string()
+    .trim()
+    .refine((p) => p.replace(/\D/g, "").length >= 10, "Enter a 10-digit phone number"),
   year: z.coerce
-    .number({ message: "Enter a year" })
-    .int()
-    .min(1950, "Enter a valid year")
-    .max(2030, "Enter a valid year"),
-  make: z.string().trim().min(1, "Required"),
-  model: z.string().trim().min(1, "Required"),
+    .number({ message: "Enter the model year" })
+    .int("Enter the model year")
+    .min(1950, "Enter a year after 1950")
+    .max(MAX_YEAR, `Enter a year up to ${MAX_YEAR}`),
+  make: z.string().trim().min(1, "Enter the make"),
+  model: z.string().trim().min(1, "Enter the model"),
 });
 
 const toggle = (list: string[], v: string) =>
@@ -84,6 +114,16 @@ const hours = (h: number) => {
   const m = Math.round(h * 60);
   return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;
 };
+/** US phone as the user types: (210) 555-0134. */
+function formatPhone(v: string) {
+  const d = v
+    .replace(/\D/g, "")
+    .replace(/^1(?=\d{10})/, "")
+    .slice(0, 10);
+  if (d.length < 4) return d;
+  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
 
 function nextDays(n: number) {
   const f = (d: Date, o: Intl.DateTimeFormatOptions) =>
@@ -102,22 +142,69 @@ function nextDays(n: number) {
   });
 }
 
+/** Calendar file so the customer can drop the visit into any calendar app. */
+function downloadIcs(opts: {
+  date: string;
+  time: string;
+  hours: number;
+  title: string;
+  details: string;
+}) {
+  let start: Date;
+  try {
+    start = new Date(businessLocalToIso(opts.date, opts.time));
+  } catch {
+    return;
+  }
+  const end = new Date(start.getTime() + opts.hours * 3_600_000);
+  const stamp = (d: Date) =>
+    d
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
+  const esc = (s: string) => s.replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    `PRODID:-//${BRAND.productName}//Booking//EN`,
+    "BEGIN:VEVENT",
+    `UID:${stamp(start)}-${Math.random().toString(36).slice(2)}@kadin`,
+    `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(end)}`,
+    `SUMMARY:${esc(opts.title)}`,
+    `DESCRIPTION:${esc(opts.details)}`,
+    `LOCATION:${esc(BRAND.location)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: "detail-appointment.ics",
+  });
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 const inputCls =
-  "mt-2 h-12 w-full rounded-2xl border border-s-line bg-s-card-2 px-4 text-base text-s-ink outline-none transition-colors placeholder:text-s-muted/70 focus:border-s-brand";
+  "mt-2 h-12 w-full min-w-0 rounded-2xl border border-s-line bg-s-card-2 px-4 text-base text-s-ink outline-none transition-[border-color,box-shadow] placeholder:text-s-muted/70 focus:border-s-brand focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--s-brand)_16%,transparent)] aria-[invalid=true]:border-red-400";
 
 function Field({
   id,
   label,
   error,
+  className,
   children,
 }: {
   id: string;
   label: string;
   error?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div>
+    <div className={cn("min-w-0", className)}>
       <label htmlFor={id} className="text-sm font-bold">
         {label}
       </label>
@@ -131,32 +218,39 @@ function Field({
   );
 }
 
+function ErrorNote({ children }: { children?: string }) {
+  return (
+    <AnimatePresence>
+      {children && (
+        <motion.p
+          role="alert"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          className="mt-4 text-sm font-semibold text-red-500"
+        >
+          {children}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function BookFlow({ initialService }: { initialService?: string }) {
   const catalog = useServiceCatalog();
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ when: string } | null>(null);
-  const [f, setF] = useState<Form>({
-    size: null,
+  const [done, setDone] = useState<{ when: string; ref: string; snapshot: Form } | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [f, setF] = useState<Form>(() => ({
+    ...EMPTY,
     services:
       initialService && catalog.some((s) => s.slug === initialService) ? [initialService] : [],
-    addons: [],
-    date: "",
-    time: "",
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    year: "",
-    make: "",
-    model: "",
-    color: "",
-    notes: "",
-  });
+  }));
   const set = (k: TextField) => (e: { target: { value: string } }) =>
-    setF((p) => ({ ...p, [k]: e.target.value }));
+    setF((p) => ({ ...p, [k]: k === "phone" ? formatPhone(e.target.value) : e.target.value }));
   const days = useMemo(() => nextDays(14), []);
   const size = f.size ?? "sedan";
   const cart = bookingCart(f.services, f.addons, catalog, size);
@@ -167,10 +261,61 @@ export function BookFlow({ initialService }: { initialService?: string }) {
     queryFn: () =>
       avail({ data: { date: f.date, serviceSlugs: f.services, addonSlugs: f.addons } }),
     enabled: !!f.date && f.services.length > 0 && step === 2,
+    staleTime: 15_000,
     retry: 2,
   });
   const day = days.find((d) => d.key === f.date);
-  const when = day && f.time ? `${day.long} · ${f.time}` : null;
+  const when = day && f.time ? `${day.long} at ${f.time}` : null;
+
+  // Restore an unfinished booking after a refresh; prefill contact details for signed-in users.
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as { f: Form; step: number; reached: number };
+        const valid = days.some((x) => x.key === d.f.date);
+        setF((p) => ({
+          ...d.f,
+          services:
+            initialService && !d.f.services.includes(initialService) ? p.services : d.f.services,
+          date: valid ? d.f.date : "",
+          time: valid ? d.f.time : "",
+        }));
+        const s = Math.min(d.step, valid ? LAST : 2);
+        setStep(s);
+        setReached(Math.max(s, Math.min(d.reached, valid ? LAST : 2)));
+      }
+    } catch {
+      /* storage blocked or bad draft: start fresh */
+    }
+    restored.current = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        const u = data.session?.user;
+        if (!u) return;
+        const [first = "", ...rest] = String(u.user_metadata["full_name"] ?? "")
+          .trim()
+          .split(/\s+/);
+        setF((p) => ({
+          ...p,
+          email: p.email || u.email || "",
+          firstName: p.firstName || first,
+          lastName: p.lastName || rest.join(" "),
+        }));
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!restored.current || done) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ f, step, reached }));
+    } catch {
+      /* storage full or blocked */
+    }
+  }, [f, step, reached, done]);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(false);
@@ -179,20 +324,22 @@ export function BookFlow({ initialService }: { initialService?: string }) {
     mounted.current = true;
   }, [step, done]);
 
-  const check = (s: number): Record<string, string | undefined> => {
-    if (s === 0) return f.size ? {} : { size: "Choose your vehicle type" };
+  const check = (s: number, form: Form = f): Record<string, string | undefined> => {
+    if (s === 0) return form.size ? {} : { size: "Choose your vehicle type to see prices." };
     if (s === 1) {
-      if (!f.services.length) return { service: "Choose at least one service" };
+      if (!form.services.length) return { service: "Choose at least one service." };
       if (cart.durationHours > MAX_VISIT_HOURS)
         return {
-          service: `That's about ${hours(cart.durationHours)} of work — more than one visit. Remove a service to continue.`,
+          service: `That's about ${hours(cart.durationHours)} of work, more than one visit allows. Remove a service to continue.`,
         };
       return {};
     }
     if (s === 2)
-      return f.date && f.time ? {} : { time: f.date ? "Choose a start time" : "Choose a date" };
+      return form.date && form.time
+        ? {}
+        : { time: form.date ? "Choose a start time." : "Choose a date." };
     if (s === 3) {
-      const r = detailsSchema.safeParse(f);
+      const r = detailsSchema.safeParse(form);
       return r.success
         ? {}
         : Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]));
@@ -200,8 +347,15 @@ export function BookFlow({ initialService }: { initialService?: string }) {
     return {};
   };
 
+  // Once a step has shown errors, re-check as the user fixes them.
+  useEffect(() => {
+    if (Object.keys(errors).length) setErrors(check(step));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f]);
+
   const go = (to: number) => {
     setErrors({});
+    setCartOpen(false);
     setStep(to);
     setReached((r) => Math.max(r, to));
     document.getElementById("booking")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -209,17 +363,33 @@ export function BookFlow({ initialService }: { initialService?: string }) {
   const next = () => {
     const e = check(step);
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      // Bring the first problem into view (matters on phones where the form is long).
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>("#booking [aria-invalid='true'], #booking [role='alert']")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+      return;
+    }
     go(step + 1);
   };
 
+  const pickSize = (id: VehicleSizeId) => {
+    const first = !f.size;
+    setF((p) => ({ ...p, size: id }));
+    setErrors({});
+    // First pick moves straight on; later changes stay put so the user can compare.
+    if (first) setTimeout(() => go(1), 280);
+  };
+
   const submit = async () => {
-    for (let s = 0; s < 4; s++) {
+    for (let s = 0; s < LAST; s++) {
       if (Object.keys(check(s)).length) return go(s);
     }
     setBusy(true);
     try {
-      await book({
+      const res = await book({
         data: {
           contact: { firstName: f.firstName, lastName: f.lastName, email: f.email, phone: f.phone },
           vehicle: { year: Number(f.year), make: f.make, model: f.model, color: f.color },
@@ -231,7 +401,17 @@ export function BookFlow({ initialService }: { initialService?: string }) {
           notes: f.notes || undefined,
         },
       });
-      setDone({ when: when ?? "" });
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+      setDone({
+        when: when ?? "",
+        ref: String(res.appointmentId).slice(0, 8).toUpperCase(),
+        snapshot: f,
+      });
+      document.getElementById("booking")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       toast.error(
         e instanceof Error ? e.message : "We couldn't save your booking. Please try again.",
@@ -247,10 +427,35 @@ export function BookFlow({ initialService }: { initialService?: string }) {
     go(0);
   };
 
+  const lines = (
+    <>
+      {cart.services.length + cart.addons.length > 0 ? (
+        <ul className="space-y-2.5 text-[15px]">
+          {cart.services.map((s) => (
+            <li key={s.slug} className="flex justify-between gap-4">
+              <span className="min-w-0">{s.name}</span>
+              <span className="font-semibold tabular-nums">
+                {money(sizedPrice(s.priceFrom, size))}
+              </span>
+            </li>
+          ))}
+          {cart.addons.map((a) => (
+            <li key={a.slug} className="flex justify-between gap-4 text-s-muted">
+              <span className="min-w-0">+ {a.name}</span>
+              <span className="tabular-nums">{money(a.price)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[15px] text-s-muted">No services selected yet.</p>
+      )}
+    </>
+  );
+
   const summary = (
     <aside
       aria-label="Your booking"
-      className="glass rounded-[32px] p-6 sm:p-8 lg:sticky lg:top-28"
+      className="glass hidden rounded-[32px] p-6 sm:p-8 lg:sticky lg:top-28 lg:block"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-extrabold">Your booking</h2>
@@ -260,53 +465,45 @@ export function BookFlow({ initialService }: { initialService?: string }) {
             onClick={reset}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-s-muted hover:text-s-ink"
           >
-            <RotateCcw className="size-3.5" aria-hidden /> Reset
+            <RotateCcw className="size-3.5" aria-hidden /> Start over
           </button>
         )}
       </div>
       <dl className="mt-6 space-y-3.5 border-b border-s-line pb-6 text-[15px]">
         {[
-          { Icon: Car, label: "Vehicle", value: f.size ? vehicleSize(f.size).name : null },
+          { Icon: Car, label: "Vehicle", value: f.size ? vehicleSize(f.size).name : null, to: 0 },
           {
             Icon: Sparkles,
-            label: "Service",
-            value: f.services.length ? `${f.services.length} selected` : null,
+            label: "Services",
+            value: f.services.length ? `${f.services.length + f.addons.length} selected` : null,
+            to: 1,
           },
-          { Icon: CalendarDays, label: "When", value: when },
-        ].map(({ Icon, label, value }) => (
+          { Icon: CalendarDays, label: "When", value: when, to: 2 },
+        ].map(({ Icon, label, value, to }) => (
           <div key={label} className="flex items-start justify-between gap-4">
             <dt className="flex items-center gap-3 text-s-muted">
               <Icon className="size-4" aria-hidden /> {label}
             </dt>
             <dd className="text-right font-semibold">
-              {value ?? <span className="text-s-muted">—</span>}
+              {value && !done && to <= reached && to !== step ? (
+                <button
+                  type="button"
+                  onClick={() => go(to)}
+                  className="text-right hover:text-s-brand"
+                >
+                  {value}
+                </button>
+              ) : (
+                (value ?? <span className="text-s-muted">—</span>)
+              )}
             </dd>
           </div>
         ))}
       </dl>
-      {cart.services.length + cart.addons.length > 0 ? (
-        <ul className="space-y-2.5 py-6 text-[15px]">
-          {cart.services.map((s) => (
-            <li key={s.slug} className="flex justify-between gap-4">
-              <span>{s.name}</span>
-              <span className="font-semibold tabular-nums">
-                {money(sizedPrice(s.priceFrom, size))}
-              </span>
-            </li>
-          ))}
-          {cart.addons.map((a) => (
-            <li key={a.slug} className="flex justify-between gap-4 text-s-muted">
-              <span>+ {a.name}</span>
-              <span className="tabular-nums">{money(a.price)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="py-6 text-[15px] text-s-muted">No services selected yet.</p>
-      )}
+      <div className="py-6">{lines}</div>
       <div className="rounded-3xl bg-s-card-2 p-5">
         <div className="flex items-center justify-between">
-          <span className="font-bold">Total</span>
+          <span className="font-bold">Estimated total</span>
           <motion.span
             key={cart.price}
             initial={{ opacity: 0.4, y: -4 }}
@@ -318,54 +515,144 @@ export function BookFlow({ initialService }: { initialService?: string }) {
         </div>
         <div className="mt-1 flex items-center justify-between text-s-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden /> Est. time
+            <Clock className="size-4" aria-hidden /> Time on site
           </span>
           <span>{cart.durationHours ? hours(cart.durationHours) : "—"}</span>
         </div>
       </div>
       <p className="mt-5 text-sm leading-relaxed text-s-muted">
-        Starting price for your vehicle size. Nothing is charged online — the final price is
-        confirmed after an in-person inspection. Please give 24 hours' notice to reschedule.
+        Starting price for your vehicle size. Nothing is charged online; the final price is
+        confirmed after an in-person inspection. Give 24 hours' notice to reschedule.
       </p>
     </aside>
   );
 
   if (done) {
+    const s = done.snapshot;
+    const scart = bookingCart(s.services, s.addons, catalog, s.size ?? "sedan");
     return (
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <motion.section
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease }}
-          className="rounded-[32px] border border-s-line bg-s-card p-8 text-center sm:p-14"
-        >
-          <CircleCheck className="mx-auto size-14 text-s-brand" aria-hidden />
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease }}
+        className="mx-auto max-w-2xl overflow-hidden rounded-[32px] border border-s-line bg-s-card"
+      >
+        <div className="p-8 text-center sm:p-12">
+          <motion.div
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 240, damping: 16, delay: 0.15 }}
+            className="mx-auto grid size-20 place-items-center rounded-full bg-s-brand text-s-on-brand"
+          >
+            <CircleCheck className="size-10" aria-hidden />
+          </motion.div>
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="mt-6 text-3xl font-extrabold outline-none sm:text-4xl"
+            className="mt-7 text-3xl font-extrabold outline-none sm:text-4xl"
           >
-            Request received
+            Request sent, {s.firstName}.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-s-muted">
-            Thanks, {f.firstName}. Your request for{" "}
-            <strong className="text-s-ink">{done.when}</strong> has been sent to Kadin Street
-            Detail, who will confirm with you by email or phone.
+            {BRAND.productName} will confirm <strong className="text-s-ink">{done.when}</strong> by
+            phone or email, usually within a few hours.
           </p>
-          <Link to="/" className="s-btn s-btn-solid mt-9">
+        </div>
+        <dl className="divide-y divide-s-line border-y border-s-line bg-s-card-2 text-[15px]">
+          {[
+            ["Reference", done.ref],
+            ["Vehicle", `${s.year} ${s.make} ${s.model}`],
+            [
+              "Services",
+              [...scart.services.map((x) => x.name), ...scart.addons.map((x) => x.name)].join(", "),
+            ],
+            ["Estimated total", money(scart.price)],
+          ].map(([k, v]) => (
+            <div key={k} className="flex gap-4 px-6 py-4 sm:px-10">
+              <dt className="w-32 shrink-0 text-s-muted">{k}</dt>
+              <dd className="min-w-0 flex-1 break-words text-right font-semibold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-col gap-3 p-6 sm:flex-row sm:justify-center sm:p-10">
+          <button
+            type="button"
+            onClick={() =>
+              downloadIcs({
+                date: s.date,
+                time: s.time,
+                hours: scart.durationHours,
+                title: `${BRAND.productName}: ${scart.services.map((x) => x.name).join(", ")}`,
+                details: `Requested detail for ${s.year} ${s.make} ${s.model}. Reference ${done.ref}. Awaiting confirmation.`,
+              })
+            }
+            className="s-btn s-btn-ghost"
+          >
+            <CalendarPlus aria-hidden /> Add to calendar
+          </button>
+          <Link to="/" className="s-btn s-btn-solid">
             Back to home <ArrowRight aria-hidden />
           </Link>
-        </motion.section>
-        {summary}
-      </div>
+        </div>
+      </motion.section>
     );
   }
 
+  const nav = (
+    <>
+      {step > 0 ? (
+        <button
+          type="button"
+          onClick={() => go(step - 1)}
+          className="s-btn s-btn-ghost max-sm:px-4"
+        >
+          <ArrowLeft aria-hidden /> <span className="max-sm:sr-only">Back</span>
+        </button>
+      ) : (
+        <span />
+      )}
+      {step < LAST ? (
+        <button type="button" onClick={next} className="s-btn s-btn-solid">
+          Continue <ArrowRight aria-hidden />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={submit}
+          disabled={busy}
+          className="s-btn s-btn-brand s-btn-shine"
+        >
+          {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          {busy ? "Sending…" : "Send request"}
+          {!busy && <ArrowRight aria-hidden />}
+        </button>
+      )}
+    </>
+  );
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <section className="min-w-0 overflow-hidden rounded-[32px] border border-s-line bg-s-card">
-        {/* Stepper */}
-        <ol className="flex items-center gap-2 border-b border-s-line bg-s-card-2 px-5 py-5 sm:px-8">
+      <section className="min-w-0 overflow-hidden rounded-[28px] border border-s-line bg-s-card sm:rounded-[32px]">
+        {/* Progress: compact bar on phones, labelled steps from tablet up */}
+        <div className="border-b border-s-line bg-s-card-2 px-5 py-4 sm:hidden">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-bold">{STEPS[step]}</span>
+            <span className="text-s-muted">
+              Step {step + 1} of {STEPS.length}
+            </span>
+          </div>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-s-line" aria-hidden>
+            <motion.div
+              className="h-full rounded-full bg-s-brand"
+              animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+              transition={{ duration: 0.5, ease }}
+            />
+          </div>
+        </div>
+        <ol
+          aria-label="Booking progress"
+          className="hidden items-center gap-2 border-b border-s-line bg-s-card-2 px-8 py-5 sm:flex"
+        >
           {STEPS.map((label, i) => {
             const state = i < step ? "done" : i === step ? "current" : "todo";
             const canGo = i <= reached && i !== step;
@@ -398,34 +685,35 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                   </span>
                   <span className="sr-only">{state === "done" ? " (completed)" : ""}</span>
                 </button>
-                {i < STEPS.length - 1 && (
-                  <span
-                    className={cn(
-                      "h-px flex-1 transition-colors",
-                      i < step ? "bg-s-brand" : "bg-s-line",
-                    )}
-                    aria-hidden
-                  />
+                {i < LAST && (
+                  <span className="relative h-px flex-1 bg-s-line" aria-hidden>
+                    <motion.span
+                      className="absolute inset-y-0 left-0 bg-s-brand"
+                      initial={false}
+                      animate={{ width: i < step ? "100%" : "0%" }}
+                      transition={{ duration: 0.5, ease }}
+                    />
+                  </span>
                 )}
               </li>
             );
           })}
         </ol>
 
-        <div className="p-6 sm:p-9">
+        <div className="p-5 sm:p-9">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.35, ease }}
+              transition={{ duration: 0.3, ease }}
             >
               {step === 0 && (
                 <StepHead
                   headingRef={headingRef}
-                  title="Choose your vehicle"
-                  text="Pricing is tailored to your vehicle size."
+                  title="What are we detailing?"
+                  text="Prices are set by vehicle size."
                 >
                   <div
                     role="radiogroup"
@@ -436,8 +724,8 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                       <label
                         key={v.id}
                         className={cn(
-                          "group flex cursor-pointer flex-col items-center rounded-3xl border bg-s-card px-3 pb-5 pt-4 text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
-                          f.size === v.id ? "border-s-ink ring-1 ring-s-ink" : "border-s-line",
+                          "group relative flex cursor-pointer flex-col items-center rounded-3xl border bg-s-card px-3 pb-5 pt-4 text-center transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:shadow-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
+                          f.size === v.id ? "border-s-brand ring-1 ring-s-brand" : "border-s-line",
                         )}
                       >
                         <input
@@ -445,8 +733,21 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                           name="vehicle"
                           className="sr-only"
                           checked={f.size === v.id}
-                          onChange={() => setF((p) => ({ ...p, size: v.id }))}
+                          onChange={() => pickSize(v.id)}
                         />
+                        <AnimatePresence>
+                          {f.size === v.id && (
+                            <motion.span
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              exit={{ scale: 0 }}
+                              className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-s-brand text-s-on-brand"
+                              aria-hidden
+                            >
+                              <Check className="size-3.5" />
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
                         <VehicleArt
                           type={v.id}
                           className="h-16 w-full text-s-ink transition-transform duration-500 group-hover:scale-105"
@@ -456,9 +757,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                       </label>
                     ))}
                   </div>
-                  {errors["size"] && (
-                    <p className="mt-4 text-sm font-semibold text-red-500">{errors["size"]}</p>
-                  )}
+                  <ErrorNote>{errors["size"]}</ErrorNote>
                 </StepHead>
               )}
 
@@ -466,7 +765,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                 <StepHead
                   headingRef={headingRef}
                   title="Choose your services"
-                  text={`Prices shown for a ${vehicleSize(size).name.toLowerCase()}. Combine as many as you like.`}
+                  text={`Prices for a ${vehicleSize(size).name.toLowerCase()}. Combine as many as you like.`}
                 >
                   <div className="grid gap-3">
                     {catalog.map((s) => {
@@ -475,8 +774,8 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                         <label
                           key={s.slug}
                           className={cn(
-                            "flex cursor-pointer items-center gap-4 rounded-3xl border p-3 pr-5 transition-all duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
-                            on ? "border-s-ink bg-s-card-2" : "border-s-line hover:bg-s-card-2",
+                            "flex cursor-pointer items-center gap-3 rounded-3xl border p-2.5 pr-4 transition-colors duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand sm:gap-4 sm:p-3 sm:pr-5",
+                            on ? "border-s-brand bg-s-card-2" : "border-s-line hover:bg-s-card-2",
                           )}
                         >
                           <input
@@ -495,25 +794,25 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                             name={SERVICE_IMAGES[s.slug] ?? "photo-splash"}
                             alt=""
                             sizes="96px"
-                            className="size-20 shrink-0 rounded-2xl object-cover sm:size-24"
+                            className="size-16 shrink-0 rounded-2xl object-cover sm:size-24"
                           />
                           <span className="min-w-0 flex-1">
-                            <span className="block font-extrabold">{s.name}</span>
+                            <span className="block font-extrabold leading-tight">{s.name}</span>
                             <span className="mt-1 line-clamp-2 block text-sm text-s-muted">
                               {s.short}
                             </span>
-                            <span className="mt-1.5 block text-sm text-s-muted">
-                              ~{hours(s.durationHours)}
+                            <span className="mt-1.5 inline-flex items-center gap-1 text-sm text-s-muted">
+                              <Clock className="size-3.5" aria-hidden /> {hours(s.durationHours)}
                             </span>
                           </span>
-                          <span className="text-right">
+                          <span className="shrink-0 text-right">
                             <span className="block font-extrabold tabular-nums">
                               {money(sizedPrice(s.priceFrom, size))}
                             </span>
                             <span
                               className={cn(
                                 "ml-auto mt-2 grid size-6 place-items-center rounded-full border transition-colors",
-                                on ? "border-s-solid bg-s-solid text-s-on-solid" : "border-s-line",
+                                on ? "border-s-brand bg-s-brand text-s-on-brand" : "border-s-line",
                               )}
                               aria-hidden
                             >
@@ -533,7 +832,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                           key={a.slug}
                           className={cn(
                             "flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
-                            on ? "border-s-ink bg-s-card-2" : "border-s-line hover:bg-s-card-2",
+                            on ? "border-s-brand bg-s-card-2" : "border-s-line hover:bg-s-card-2",
                           )}
                         >
                           <input
@@ -544,7 +843,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                               setF((p) => ({ ...p, addons: toggle(p.addons, a.slug), time: "" }))
                             }
                           />
-                          <span>
+                          <span className="min-w-0">
                             <span className="block font-bold">{a.name}</span>
                             <span className="mt-0.5 block text-sm text-s-muted">
                               {a.description}
@@ -555,56 +854,25 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                       );
                     })}
                   </div>
-                  {errors["service"] && (
-                    <p className="mt-4 text-sm font-semibold text-red-500">{errors["service"]}</p>
-                  )}
+                  <ErrorNote>{errors["service"]}</ErrorNote>
                 </StepHead>
               )}
 
               {step === 2 && (
                 <StepHead
                   headingRef={headingRef}
-                  title="Pick a date & time"
+                  title="Pick a date and time"
                   text={`Your visit takes about ${hours(cart.durationHours)}. Only open times are shown.`}
                 >
-                  <p id="day-label" className="text-sm font-bold">
-                    Date
-                  </p>
-                  <div
-                    role="radiogroup"
-                    aria-labelledby="day-label"
-                    className="relative -mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-2 sm:-mx-9 sm:px-9"
-                  >
-                    {days.map((d) => (
-                      <label
-                        key={d.key}
-                        className={cn(
-                          "flex w-[4.75rem] shrink-0 cursor-pointer flex-col items-center rounded-2xl border py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40",
-                          f.date === d.key
-                            ? "border-s-solid bg-s-solid text-s-on-solid"
-                            : "border-s-line hover:bg-s-card-2",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="day"
-                          className="sr-only"
-                          disabled={d.closed}
-                          checked={f.date === d.key}
-                          onChange={() => setF((p) => ({ ...p, date: d.key, time: "" }))}
-                        />
-                        <span className="text-xs font-bold uppercase tracking-wider opacity-70">
-                          {d.dow}
-                        </span>
-                        <span className="text-2xl font-extrabold tabular-nums">{d.day}</span>
-                        <span className="text-xs opacity-70">{d.closed ? "Closed" : d.mon}</span>
-                      </label>
-                    ))}
-                  </div>
+                  <DayPicker
+                    days={days}
+                    value={f.date}
+                    onChange={(key) => setF((p) => ({ ...p, date: key, time: "" }))}
+                  />
 
                   <p id="time-label" className="mt-8 text-sm font-bold">
                     Start time{" "}
-                    {day && <span className="font-normal text-s-muted">· {day.long}</span>}
+                    {day && <span className="font-normal text-s-muted">on {day.long}</span>}
                   </p>
                   <div className="mt-3">
                     {!f.date ? (
@@ -612,16 +880,15 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                         Choose a date to see open times.
                       </p>
                     ) : slots.isLoading ? (
-                      <p
-                        className="flex items-center gap-2 rounded-2xl border border-s-line p-5 text-s-muted"
-                        role="status"
-                      >
-                        <Loader2 className="size-4 animate-spin" aria-hidden /> Checking
-                        availability…
-                      </p>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="status">
+                        <span className="sr-only">Checking availability…</span>
+                        {[0, 1, 2, 3].map((i) => (
+                          <span key={i} className="h-14 animate-pulse rounded-2xl bg-s-card-2" />
+                        ))}
+                      </div>
                     ) : slots.isError ? (
                       <div className="rounded-2xl border border-s-line p-5" role="alert">
-                        <p className="text-s-muted">We couldn't load availability.</p>
+                        <p className="text-s-muted">Open times didn't load.</p>
                         <button
                           type="button"
                           onClick={() => slots.refetch()}
@@ -636,11 +903,14 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                         aria-labelledby="time-label"
                         className="grid grid-cols-2 gap-2 sm:grid-cols-4"
                       >
-                        {slots.data.slots.map((s) => (
-                          <label
+                        {slots.data.slots.map((s, i) => (
+                          <motion.label
                             key={s.time}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: i * 0.04 }}
                             className={cn(
-                              "cursor-pointer rounded-2xl border py-4 text-center font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:text-s-muted has-[:disabled]:line-through has-[:disabled]:opacity-50",
+                              "flex h-14 cursor-pointer items-center justify-center rounded-2xl border font-bold tabular-nums transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:text-s-muted has-[:disabled]:line-through has-[:disabled]:opacity-50",
                               f.time === s.time
                                 ? "border-s-solid bg-s-solid text-s-on-solid"
                                 : "border-s-line hover:bg-s-card-2",
@@ -655,18 +925,16 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                               onChange={() => setF((p) => ({ ...p, time: s.time }))}
                             />
                             {s.time}
-                          </label>
+                          </motion.label>
                         ))}
                       </div>
                     ) : (
                       <p className="rounded-2xl border border-s-line p-5 text-s-muted">
-                        No open times that day for this visit length. Try another date.
+                        No open times that day for a visit this long. Try another date.
                       </p>
                     )}
                   </div>
-                  {errors["time"] && (
-                    <p className="mt-4 text-sm font-semibold text-red-500">{errors["time"]}</p>
-                  )}
+                  <ErrorNote>{errors["time"]}</ErrorNote>
                 </StepHead>
               )}
 
@@ -676,79 +944,95 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                   title="Your details"
                   text="So we can confirm your appointment."
                 >
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    {(
-                      [
-                        ["firstName", "First name", "given-name", "text"],
-                        ["lastName", "Last name", "family-name", "text"],
-                        ["email", "Email", "email", "email"],
-                        ["phone", "Phone", "tel", "tel"],
-                      ] as const
-                    ).map(([k, label, ac, type]) => (
-                      <Field key={k} id={k} label={label} error={errors[k]}>
-                        <input
-                          id={k}
-                          type={type}
-                          autoComplete={ac}
-                          value={f[k]}
-                          onChange={set(k)}
-                          aria-invalid={!!errors[k]}
-                          aria-describedby={errors[k] ? `${k}-err` : undefined}
-                          className={inputCls}
+                  {/* A real form: Enter moves on, and browsers can autofill. */}
+                  <form
+                    noValidate
+                    onSubmit={(e: FormEvent) => {
+                      e.preventDefault();
+                      next();
+                    }}
+                  >
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      {(
+                        [
+                          ["firstName", "First name", "given-name", "text", "text"],
+                          ["lastName", "Last name", "family-name", "text", "text"],
+                          ["email", "Email", "email", "email", "email"],
+                          ["phone", "Phone", "tel", "tel", "tel"],
+                        ] as const
+                      ).map(([k, label, ac, type, mode]) => (
+                        <Field key={k} id={k} label={label} error={errors[k]}>
+                          <input
+                            id={k}
+                            type={type}
+                            inputMode={mode}
+                            autoComplete={ac}
+                            value={f[k]}
+                            onChange={set(k)}
+                            placeholder={k === "phone" ? "(210) 555-0134" : undefined}
+                            aria-invalid={!!errors[k]}
+                            aria-describedby={errors[k] ? `${k}-err` : undefined}
+                            className={inputCls}
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                    <h3 className="mt-9 text-lg font-extrabold">Vehicle</h3>
+                    <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-4">
+                      {(
+                        [
+                          ["year", "Year", "numeric", "2022"],
+                          ["make", "Make", "text", "Toyota"],
+                          ["model", "Model", "text", "Tacoma"],
+                          ["color", "Color (optional)", "text", "Black"],
+                        ] as const
+                      ).map(([k, label, mode, ph]) => (
+                        <Field key={k} id={k} label={label} error={errors[k]}>
+                          <input
+                            id={k}
+                            inputMode={mode}
+                            maxLength={k === "year" ? 4 : 40}
+                            value={f[k]}
+                            onChange={set(k)}
+                            placeholder={ph}
+                            aria-invalid={!!errors[k]}
+                            aria-describedby={errors[k] ? `${k}-err` : undefined}
+                            className={inputCls}
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                    <div className="mt-5">
+                      <Field id="notes" label="Notes (optional)">
+                        <textarea
+                          id="notes"
+                          rows={3}
+                          value={f.notes}
+                          onChange={set("notes")}
+                          maxLength={1000}
+                          placeholder="Paint condition, pet hair, gate code, where to park…"
+                          className={cn(inputCls, "h-auto py-3")}
                         />
                       </Field>
-                    ))}
-                  </div>
-                  <h3 className="mt-9 text-lg font-extrabold">Vehicle</h3>
-                  <div className="mt-4 grid gap-5 sm:grid-cols-4">
-                    {(
-                      [
-                        ["year", "Year", "numeric"],
-                        ["make", "Make", "text"],
-                        ["model", "Model", "text"],
-                        ["color", "Colour (optional)", "text"],
-                      ] as const
-                    ).map(([k, label, mode]) => (
-                      <Field key={k} id={k} label={label} error={errors[k]}>
-                        <input
-                          id={k}
-                          inputMode={mode}
-                          value={f[k]}
-                          onChange={set(k)}
-                          aria-invalid={!!errors[k]}
-                          aria-describedby={errors[k] ? `${k}-err` : undefined}
-                          className={inputCls}
-                        />
-                      </Field>
-                    ))}
-                  </div>
-                  <div className="mt-5">
-                    <Field id="notes" label="Notes (optional)">
-                      <textarea
-                        id="notes"
-                        rows={3}
-                        value={f.notes}
-                        onChange={set("notes")}
-                        maxLength={1000}
-                        placeholder="Paint condition, pet hair, parking access…"
-                        className={cn(inputCls, "h-auto py-3")}
-                      />
-                    </Field>
-                  </div>
+                    </div>
+                    <button type="submit" className="sr-only" tabIndex={-1}>
+                      Continue
+                    </button>
+                  </form>
                 </StepHead>
               )}
 
-              {step === 4 && (
+              {step === LAST && (
                 <StepHead
                   headingRef={headingRef}
-                  title="Confirm your booking"
-                  text="Check everything below, then send your request."
+                  title="Review and send"
+                  text="Check the details below. Nothing is charged online."
                 >
                   <dl className="divide-y divide-s-line rounded-3xl border border-s-line">
                     {[
                       {
                         label: "Vehicle",
-                        value: `${vehicleSize(size).name} · ${f.year} ${f.make} ${f.model}`,
+                        value: `${f.year} ${f.make} ${f.model}${f.color ? `, ${f.color}` : ""} (${vehicleSize(size).name})`,
                         to: 0,
                       },
                       {
@@ -762,17 +1046,23 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                       { label: "When", value: when ?? "", to: 2 },
                       {
                         label: "Contact",
-                        value: `${f.firstName} ${f.lastName} · ${f.email} · ${f.phone}`,
+                        value: `${f.firstName} ${f.lastName}\n${f.email}\n${f.phone}`,
                         to: 3,
                       },
                     ].map((r) => (
-                      <div key={r.label} className="flex items-start gap-4 p-5">
-                        <dt className="w-24 shrink-0 text-sm font-bold text-s-muted">{r.label}</dt>
-                        <dd className="min-w-0 flex-1 break-words font-semibold">{r.value}</dd>
+                      <div key={r.label} className="flex items-start gap-3 p-4 sm:p-5">
+                        <div className="min-w-0 flex-1 sm:flex sm:gap-4">
+                          <dt className="text-sm font-bold text-s-muted sm:w-24 sm:shrink-0">
+                            {r.label}
+                          </dt>
+                          <dd className="mt-1 min-w-0 whitespace-pre-line font-semibold [overflow-wrap:anywhere] sm:mt-0 sm:flex-1">
+                            {r.value}
+                          </dd>
+                        </div>
                         <button
                           type="button"
                           onClick={() => go(r.to)}
-                          className="shrink-0 text-s-muted hover:text-s-ink"
+                          className="grid size-9 shrink-0 place-items-center rounded-full text-s-muted transition-colors hover:bg-s-card-2 hover:text-s-ink"
                         >
                           <Pencil className="size-4" aria-hidden />
                           <span className="sr-only">Edit {r.label.toLowerCase()}</span>
@@ -780,34 +1070,170 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                       </div>
                     ))}
                   </dl>
+                  <div className="mt-4 flex items-center justify-between rounded-3xl bg-s-card-2 p-5">
+                    <span>
+                      <span className="block font-bold">Estimated total</span>
+                      <span className="text-sm text-s-muted">
+                        About {hours(cart.durationHours)} on site
+                      </span>
+                    </span>
+                    <span className="text-3xl font-extrabold tabular-nums">
+                      {money(cart.price)}
+                    </span>
+                  </div>
                 </StepHead>
               )}
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-10 flex items-center justify-between gap-3 border-t border-s-line pt-6">
-            {step > 0 ? (
-              <button type="button" onClick={() => go(step - 1)} className="s-btn s-btn-ghost">
-                <ArrowLeft aria-hidden /> Back
-              </button>
-            ) : (
-              <span />
-            )}
-            {step < 4 ? (
-              <button type="button" onClick={next} className="s-btn s-btn-solid">
-                Continue <ArrowRight aria-hidden />
-              </button>
-            ) : (
-              <button type="button" onClick={submit} disabled={busy} className="s-btn s-btn-brand">
-                {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                {busy ? "Sending…" : "Confirm booking"}
-                {!busy && <ArrowRight aria-hidden />}
-              </button>
-            )}
+          <div className="mt-10 hidden items-center justify-between gap-3 border-t border-s-line pt-6 lg:flex">
+            {nav}
           </div>
         </div>
       </section>
       {summary}
+
+      {/* Phone/tablet action bar: total always visible, tap to see what's in the booking. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-s-bg via-s-bg/85 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 lg:hidden">
+        <div className="glass mx-auto max-w-2xl overflow-hidden rounded-[26px]">
+          <AnimatePresence initial={false}>
+            {cartOpen && (
+              <motion.div
+                id="booking-cart"
+                initial={{ height: 0 }}
+                animate={{ height: "auto" }}
+                exit={{ height: 0 }}
+                transition={{ duration: 0.35, ease }}
+                className="overflow-hidden"
+              >
+                <div className="max-h-[45vh] overflow-y-auto border-b border-s-line px-5 pb-4 pt-5">
+                  {f.size && (
+                    <p className="mb-3 flex items-center gap-2 text-sm text-s-muted">
+                      <Car className="size-4" aria-hidden /> {vehicleSize(f.size).name}
+                      {when && (
+                        <>
+                          <CalendarDays className="ml-2 size-4" aria-hidden /> {when}
+                        </>
+                      )}
+                    </p>
+                  )}
+                  {lines}
+                  <p className="mt-4 text-xs text-s-muted">
+                    Starting prices. Final price confirmed at inspection; nothing charged online.
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="flex items-center gap-3 p-2.5 pl-4">
+            <button
+              type="button"
+              onClick={() => setCartOpen((o) => !o)}
+              aria-expanded={cartOpen}
+              aria-controls="booking-cart"
+              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+            >
+              <span className="min-w-0">
+                <motion.span
+                  key={cart.price}
+                  initial={{ opacity: 0.4, y: -3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="block text-lg font-extrabold leading-tight tabular-nums"
+                >
+                  {money(cart.price)}
+                </motion.span>
+                <span className="block truncate text-xs text-s-muted">
+                  {f.services.length
+                    ? `${f.services.length + f.addons.length} item${f.services.length + f.addons.length > 1 ? "s" : ""} · ${hours(cart.durationHours)}`
+                    : "Estimated total"}
+                </span>
+              </span>
+              <ChevronUp
+                className={cn(
+                  "size-4 shrink-0 text-s-muted transition-transform",
+                  !cartOpen && "rotate-180",
+                )}
+                aria-hidden
+              />
+            </button>
+            <div className="flex items-center gap-2">{nav}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DayPicker({
+  days,
+  value,
+  onChange,
+}: {
+  days: ReturnType<typeof nextDays>;
+  value: string;
+  onChange: (key: string) => void;
+}) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const scroll = (dir: 1 | -1) =>
+    scroller.current?.scrollBy({
+      left: dir * scroller.current.clientWidth * 0.8,
+      behavior: "smooth",
+    });
+  const months = [...new Set(days.map((d) => d.mon))].join(" – ");
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <p id="day-label" className="text-sm font-bold">
+          Date <span className="font-normal text-s-muted">{months}</span>
+        </p>
+        <div className="hidden gap-1 sm:flex">
+          {([-1, 1] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => scroll(d)}
+              className="grid size-9 place-items-center rounded-full border border-s-line text-s-muted transition-colors hover:text-s-ink"
+            >
+              {d < 0 ? (
+                <ChevronLeft className="size-4" aria-hidden />
+              ) : (
+                <ChevronRight className="size-4" aria-hidden />
+              )}
+              <span className="sr-only">{d < 0 ? "Earlier dates" : "Later dates"}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div
+        ref={scroller}
+        role="radiogroup"
+        aria-labelledby="day-label"
+        className="relative -mx-5 mt-3 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-9 sm:scroll-px-9 sm:px-9 [&::-webkit-scrollbar]:hidden"
+      >
+        {days.map((d) => (
+          <label
+            key={d.key}
+            className={cn(
+              "flex w-[4.5rem] shrink-0 snap-start cursor-pointer flex-col items-center rounded-2xl border py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40",
+              value === d.key
+                ? "border-s-solid bg-s-solid text-s-on-solid"
+                : "border-s-line hover:bg-s-card-2",
+            )}
+          >
+            <input
+              type="radio"
+              name="day"
+              className="sr-only"
+              disabled={d.closed}
+              checked={value === d.key}
+              onChange={() => onChange(d.key)}
+            />
+            <span className="text-xs font-bold uppercase tracking-wider opacity-70">{d.dow}</span>
+            <span className="text-2xl font-extrabold tabular-nums">{d.day}</span>
+            <span className="text-xs opacity-70">{d.closed ? "Closed" : d.mon}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }
@@ -828,12 +1254,12 @@ function StepHead({
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="text-3xl font-extrabold outline-none sm:text-4xl"
+        className="text-[1.75rem] font-extrabold leading-tight outline-none sm:text-4xl"
       >
         {title}
       </h2>
-      <p className="mt-2 text-lg text-s-muted">{text}</p>
-      <div className="mt-8">{children}</div>
+      <p className="mt-2 text-base text-s-muted sm:text-lg">{text}</p>
+      <div className="mt-7 sm:mt-8">{children}</div>
     </div>
   );
 }

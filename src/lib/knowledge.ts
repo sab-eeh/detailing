@@ -205,23 +205,6 @@ export function serviceBySlug(slug: string) {
   return SERVICES.find((s) => s.slug === slug);
 }
 
-export function knowledgeAsText() {
-  return [
-    `Business: ${BUSINESS.name}. Serves ${BUSINESS.serviceArea}. ${BRAND.tagline} ${BRAND.positioning.join(", ")}.`,
-    `Hours: ${BUSINESS.hours.map((h) => `${h.day} ${h.time}`).join("; ")}.`,
-    "Services:",
-    ...SERVICES.map(
-      (s) =>
-        `- ${s.name}: from $${s.priceFrom} (typical range $${s.priceFrom}–$${s.priceTo}), about ${s.durationHours} hours. ${s.description} Includes: ${s.includes.join(", ")}. Ideal for: ${s.ideal}`,
-    ),
-    "FAQ:",
-    ...FAQ.map((f) => `- Q: ${f.q} A: ${f.a}`),
-    "Policies:",
-    ...POLICIES.map((p) => `- ${p}`),
-    `Booking: appointment start times are ${TIME_SLOTS.join(", ")}. Customers can ${BRAND.bookingMethod.toLowerCase()} on Instagram (${BRAND.instagram.handle}, ${BRAND.instagram.url}), book at /book or request a quote at /quote.`,
-  ].join("\n");
-}
-
 export type AddonInfo = {
   slug: string;
   name: string;
