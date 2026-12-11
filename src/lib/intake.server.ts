@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { BUSINESS } from "./knowledge";
 
 type DB = SupabaseClient<Database>;
 
@@ -19,7 +20,12 @@ export async function findOrCreateCustomer(db: DB, c: ContactInput) {
   }
   const { data, error } = await db
     .from("customers")
-    .insert({ first_name: c.firstName.trim(), last_name: c.lastName.trim(), email: c.email.trim().toLowerCase(), phone: c.phone.trim() })
+    .insert({
+      first_name: c.firstName.trim(),
+      last_name: c.lastName.trim(),
+      email: c.email.trim().toLowerCase(),
+      phone: c.phone.trim(),
+    })
     .select("id")
     .single();
   if (error) throw new Error("Could not save your contact details.");
@@ -39,7 +45,13 @@ export async function findOrCreateVehicle(db: DB, customerId: string, v: Vehicle
   if (existing) return existing.id;
   const { data, error } = await db
     .from("vehicles")
-    .insert({ customer_id: customerId, year: v.year, make: v.make.trim(), model: v.model.trim(), color: v.color.trim() })
+    .insert({
+      customer_id: customerId,
+      year: v.year,
+      make: v.make.trim(),
+      model: v.model.trim(),
+      color: v.color.trim(),
+    })
     .select("id")
     .single();
   if (error) throw new Error("Could not save your vehicle.");
@@ -47,14 +59,26 @@ export async function findOrCreateVehicle(db: DB, customerId: string, v: Vehicle
 }
 
 export async function serviceBySlug(db: DB, slug: string) {
-  const { data } = await db.from("services").select("id,name,price_from,duration_hours").eq("slug", slug).eq("active", true).maybeSingle();
+  const { data } = await db
+    .from("services")
+    .select("id,name,price_from,duration_hours")
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
   if (!data) throw new Error("Unknown service.");
   return data;
 }
 
 /** Runs the "Instant Lead Response" automation for a new lead. */
-export async function runInstantResponse(db: DB, opts: { leadId: string; customerId: string; firstName: string; serviceName: string }) {
-  const { data: auto } = await db.from("automations").select("id,status").eq("key", "instant_lead_response").maybeSingle();
+export async function runInstantResponse(
+  db: DB,
+  opts: { leadId: string; customerId: string; firstName: string; serviceName: string },
+) {
+  const { data: auto } = await db
+    .from("automations")
+    .select("id,status")
+    .eq("key", "instant_lead_response")
+    .maybeSingle();
   const now = Date.now();
   const at = (s: number) => new Date(now + s * 1000).toISOString();
   if (!auto || auto.status !== "active") return;
@@ -64,11 +88,23 @@ export async function runInstantResponse(db: DB, opts: { leadId: string; custome
     channel: "sms",
     direction: "outbound",
     automated: true,
-    body: `Hi ${opts.firstName}, thanks for reaching out to Tru Detailerz! We received your ${opts.serviceName} request and will confirm details shortly. Reply here with any questions.`,
+    body: `Hi ${opts.firstName}, thanks for reaching out to ${BUSINESS.name}! We received your ${opts.serviceName} request and will confirm details shortly. Reply here with any questions.`,
     created_at: at(2),
   });
-  await db.from("lead_activities").insert({ lead_id: opts.leadId, customer_id: opts.customerId, type: "auto_response", title: "Automatic response sent", detail: "Instant Lead Response sent an SMS confirmation", created_at: at(2) });
-  await db.from("automation_runs").insert({ automation_id: auto.id, lead_id: opts.leadId, customer_id: opts.customerId, summary: `SMS response sent to ${opts.firstName}` });
+  await db.from("lead_activities").insert({
+    lead_id: opts.leadId,
+    customer_id: opts.customerId,
+    type: "auto_response",
+    title: "Automatic response sent",
+    detail: "Instant Lead Response sent an SMS confirmation",
+    created_at: at(2),
+  });
+  await db.from("automation_runs").insert({
+    automation_id: auto.id,
+    lead_id: opts.leadId,
+    customer_id: opts.customerId,
+    summary: `SMS response sent to ${opts.firstName}`,
+  });
   await db.from("follow_ups").insert({
     customer_id: opts.customerId,
     lead_id: opts.leadId,

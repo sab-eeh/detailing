@@ -8,16 +8,144 @@ import { useAutomations } from "@/lib/admin-data";
 import { BUSINESS, TIME_SLOTS, ADDONS } from "@/lib/knowledge";
 import { adminHead } from "@/lib/workspace";
 import { supabase } from "@/integrations/supabase/client";
-export const Route = createFileRoute("/_authenticated/admin/settings")({ head: () => adminHead("Settings"), component: Settings });
-function Row({ label, children }: { label: string; children: React.ReactNode }) { return <div className="grid gap-2 border-b py-4 last:border-0 sm:grid-cols-[180px_minmax(0,1fr)]"><p className="text-sm font-medium">{label}</p><div className="text-sm text-slate">{children}</div></div>; }
+export const Route = createFileRoute("/_authenticated/admin/settings")({
+  head: () => adminHead("Settings"),
+  component: Settings,
+});
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-2 border-b py-4 last:border-0 sm:grid-cols-[180px_minmax(0,1fr)]">
+      <p className="text-sm font-medium">{label}</p>
+      <div className="text-sm text-slate">{children}</div>
+    </div>
+  );
+}
 function Settings() {
-  const autos = useAutomations(); const [password,setPassword] = useState(""); const [busy,setBusy] = useState(false);
-  async function updatePassword(e: React.FormEvent) { e.preventDefault(); setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if(error) { toast.error(error.message); return; } setPassword(""); toast.success("Password updated"); }
-  return <div className="space-y-6"><PageTitle title="Settings" subtitle="Business information, booking rules and account security." /><Tabs defaultValue="profile"><TabsList className="h-auto flex-wrap justify-start gap-1 bg-secondary">{[["profile","Business profile"],["booking","Booking settings"],["services","Services & pricing"],["notifications","Notifications"],["account","Team & account"]].map(([value,title]) => <TabsTrigger key={value} value={value}>{title}</TabsTrigger>)}</TabsList>
-    <TabsContent value="profile"><Panel title="Business profile"><Row label="Business name">{BUSINESS.name}</Row><Row label="Address">{BUSINESS.address}</Row><Row label="Phone">{BUSINESS.phone}</Row><Row label="Email">{BUSINESS.email}</Row><Row label="Service area">{BUSINESS.serviceArea}</Row><p className="mt-4 text-xs text-slate">Business profile editing is not available in this demo. Contact details remain internal.</p></Panel></TabsContent>
-    <TabsContent value="booking"><Panel title="Booking availability">{BUSINESS.hours.map((h) => <Row key={h.day} label={h.day}>{h.time}</Row>)}<Row label="Start times">{TIME_SLOTS.join(" · ")}</Row><Row label="Booking window">Tomorrow through 14 days ahead</Row><Row label="Confirmation">Website requests require owner confirmation. Owner-created bookings are confirmed.</Row><Row label="Capacity">One appointment at a time; services must finish before closing.</Row><p className="mt-4 text-xs text-slate">Availability rules are fixed for this demo.</p></Panel></TabsContent>
-    <TabsContent value="services"><Panel title="Services & pricing"><Row label="Service packages"><Button asChild variant="outline"><Link to="/admin/services">Manage services & pricing</Link></Button></Row><Row label="Optional extras">{ADDONS.length} fixed demo extras</Row><Row label="Visit pricing">Same starting price for Mobile and Drop-off</Row></Panel></TabsContent>
-    <TabsContent value="notifications"><Panel title="Notifications"><Row label="Booking requests">New website requests appear in the bookings list.</Row><Row label="Appointment reminders">Scheduled 24 hours before confirmed appointments.</Row><Row label="Service follow-ups">Scheduled after completion.</Row><Row label="Customer messaging">SMS and email delivery are simulated in demo mode.</Row><Row label="Notification rules"><ul className="space-y-2">{autos.data?.map((a) => <li key={a.id} className="flex justify-between gap-3"><span>{a.name}</span><span className="capitalize">{a.status}</span></li>)}</ul><Button asChild variant="link" className="mt-3 p-0"><Link to="/admin/automations">Manage existing notification rules</Link></Button></Row></Panel></TabsContent>
-    <TabsContent value="account"><Panel title="Account security"><Row label="Team access">Team invitations and role management are not supported in this demo.</Row><form onSubmit={updatePassword} className="mt-5 max-w-md space-y-3"><label className="block text-sm font-medium">New password<input type="password" autoComplete="new-password" required minLength={8} className={`${inputSm} mt-2`} value={password} onChange={(e) => setPassword(e.target.value)} /></label><Button disabled={busy || password.length < 8} type="submit">{busy ? "Updating…" : "Update password"}</Button></form></Panel></TabsContent>
-  </Tabs></div>;
+  const autos = useAutomations();
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function updatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setPassword("");
+    toast.success("Password updated");
+  }
+  return (
+    <div className="space-y-6">
+      <PageTitle
+        title="Settings"
+        subtitle="Business information, booking rules and account security."
+      />
+      <Tabs defaultValue="profile">
+        <TabsList className="h-auto flex-wrap justify-start gap-1 bg-secondary">
+          {[
+            ["profile", "Business profile"],
+            ["booking", "Booking settings"],
+            ["services", "Services & pricing"],
+            ["notifications", "Notifications"],
+            ["account", "Team & account"],
+          ].map(([value, title]) => (
+            <TabsTrigger key={value} value={value}>
+              {title}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="profile">
+          <Panel title="Business profile">
+            <Row label="Business name">{BUSINESS.name}</Row>
+            <Row label="Address">{BUSINESS.address}</Row>
+            <Row label="Phone">{BUSINESS.phone}</Row>
+            <Row label="Email">{BUSINESS.email}</Row>
+            <Row label="Service area">{BUSINESS.serviceArea}</Row>
+            <p className="mt-4 text-xs text-slate">
+              Business profile editing is not available in this demo. Contact details remain
+              internal.
+            </p>
+          </Panel>
+        </TabsContent>
+        <TabsContent value="booking">
+          <Panel title="Booking availability">
+            {BUSINESS.hours.map((h) => (
+              <Row key={h.day} label={h.day}>
+                {h.time}
+              </Row>
+            ))}
+            <Row label="Start times">{TIME_SLOTS.join(" · ")}</Row>
+            <Row label="Booking window">Tomorrow through 14 days ahead</Row>
+            <Row label="Confirmation">
+              Website requests require owner confirmation. Owner-created bookings are confirmed.
+            </Row>
+            <Row label="Capacity">
+              One appointment at a time; services must finish before closing.
+            </Row>
+            <p className="mt-4 text-xs text-slate">Availability rules are fixed for this demo.</p>
+          </Panel>
+        </TabsContent>
+        <TabsContent value="services">
+          <Panel title="Services & pricing">
+            <Row label="Service packages">
+              <Button asChild variant="outline">
+                <Link to="/admin/services">Manage services & pricing</Link>
+              </Button>
+            </Row>
+            <Row label="Optional extras">{ADDONS.length} fixed demo extras</Row>
+            <Row label="Visit pricing">Same starting price for Mobile and Drop-off</Row>
+          </Panel>
+        </TabsContent>
+        <TabsContent value="notifications">
+          <Panel title="Notifications">
+            <Row label="Booking requests">New website requests appear in the bookings list.</Row>
+            <Row label="Appointment reminders">
+              Scheduled 24 hours before confirmed appointments.
+            </Row>
+            <Row label="Service follow-ups">Scheduled after completion.</Row>
+            <Row label="Customer messaging">SMS and email delivery are simulated in demo mode.</Row>
+            <Row label="Notification rules">
+              <ul className="space-y-2">
+                {autos.data?.map((a) => (
+                  <li key={a.id} className="flex justify-between gap-3">
+                    <span>{a.name}</span>
+                    <span className="capitalize">{a.status}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild variant="link" className="mt-3 p-0">
+                <Link to="/admin/automations">Manage existing notification rules</Link>
+              </Button>
+            </Row>
+          </Panel>
+        </TabsContent>
+        <TabsContent value="account">
+          <Panel title="Account security">
+            <Row label="Team access">
+              Team invitations and role management are not supported in this demo.
+            </Row>
+            <form onSubmit={updatePassword} className="mt-5 max-w-md space-y-3">
+              <label className="block text-sm font-medium">
+                New password
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  className={`${inputSm} mt-2`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+              <Button disabled={busy || password.length < 8} type="submit">
+                {busy ? "Updating…" : "Update password"}
+              </Button>
+            </form>
+          </Panel>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 }

@@ -11,13 +11,15 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground font-semibold hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-surface hover:bg-secondary hover:text-secondary-foreground",
+        outline:
+          "border border-input bg-surface hover:bg-secondary hover:text-secondary-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-secondary hover:text-secondary-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         navy: "bg-navy text-navy-foreground font-semibold hover:bg-navy/90",
         cta: "bg-primary text-primary-foreground font-bold tracking-[0.08em] uppercase text-xs hover:bg-primary/90",
-        "cta-outline": "border border-navy/25 text-navy font-bold tracking-[0.08em] uppercase text-xs hover:bg-navy hover:text-navy-foreground",
+        "cta-outline":
+          "border border-navy/25 text-navy font-bold tracking-[0.08em] uppercase text-xs hover:bg-navy hover:text-navy-foreground",
       },
       size: {
         default: "h-9 px-4 py-2",

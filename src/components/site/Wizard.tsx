@@ -11,14 +11,26 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
     if (previous.current === current) return;
     previous.current = current;
     progress.current?.scrollIntoView({ block: "start", behavior: "instant" });
-    progress.current?.parentElement?.querySelector<HTMLElement>("[data-step-panel]")?.focus({ preventScroll: true });
+    progress.current?.parentElement
+      ?.querySelector<HTMLElement>("[data-step-panel]")
+      ?.focus({ preventScroll: true });
   }, [current]);
   return (
     <ol ref={progress} className="flex scroll-mt-28 gap-1" aria-label="Progress">
       {steps.map((s, i) => (
         <li key={s} className="flex-1" aria-current={i === current ? "step" : undefined}>
-          <div className={cn("h-0.5 w-full transition-colors", i <= current ? "bg-primary" : "bg-border")} />
-          <p className={cn("mt-2 hidden items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] sm:flex", i === current ? "text-navy" : i < current ? "text-primary" : "text-muted-foreground")}>
+          <div
+            className={cn(
+              "h-0.5 w-full transition-colors",
+              i <= current ? "bg-primary" : "bg-border",
+            )}
+          />
+          <p
+            className={cn(
+              "mt-2 hidden items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] sm:flex",
+              i === current ? "text-navy" : i < current ? "text-primary" : "text-muted-foreground",
+            )}
+          >
             {i < current && <Check className="h-3 w-3" />} {s}
           </p>
         </li>
@@ -27,28 +39,78 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
   );
 }
 
-export function StepPanel({ k, title, children }: { k: string | number; title: string; children: ReactNode }) {
+export function StepPanel({
+  k,
+  title,
+  children,
+}: {
+  k: string | number;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <motion.div data-step-panel tabIndex={-1} key={k} className="scroll-mt-28 outline-none" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
+    <motion.div
+      data-step-panel
+      tabIndex={-1}
+      key={k}
+      className="scroll-mt-28 outline-none"
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25 }}
+    >
       <h2 className="font-display text-4xl text-navy">{title}</h2>
       <div className="mt-8">{children}</div>
     </motion.div>
   );
 }
 
-export function Field({ label, htmlFor, error, children, className }: { label: string; htmlFor: string; error?: string; children: ReactNode; className?: string }) {
+export function Field({
+  label,
+  htmlFor,
+  error,
+  children,
+  className,
+}: {
+  label: string;
+  htmlFor: string;
+  error?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate">{label}</label>
+      <label
+        htmlFor={htmlFor}
+        className="mb-1.5 block text-xs font-bold uppercase tracking-[0.1em] text-slate"
+      >
+        {label}
+      </label>
       {children}
-      {error && <p className="mt-1 text-xs font-medium text-destructive" role="alert">{error}</p>}
+      {error && (
+        <p className="mt-1 text-xs font-medium text-destructive" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-export const inputCls = "h-11 min-w-0 w-full rounded-md border border-input bg-surface px-3 text-base sm:text-[15px] text-navy outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
+export const inputCls =
+  "h-11 min-w-0 w-full rounded-md border border-input bg-surface px-3 text-base sm:text-[15px] text-navy outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
-export function OptionCard({ selected, onClick, title, meta, disabled }: { selected: boolean; onClick: () => void; title: string; meta?: string; disabled?: boolean }) {
+export function OptionCard({
+  selected,
+  onClick,
+  title,
+  meta,
+  disabled,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  title: string;
+  meta?: string;
+  disabled?: boolean;
+}) {
   return (
     <Button
       variant="outline"
@@ -72,9 +134,14 @@ export function Summary({ rows }: { rows: [string, string][] }) {
   return (
     <dl className="divide-y rounded-md border bg-surface">
       {rows.map(([k, v]) => (
-        <div key={k} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4">
+        <div
+          key={k}
+          className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4"
+        >
           <dt className="min-w-0 text-slate">{k}</dt>
-          <dd className="min-w-0 break-words font-semibold text-navy [overflow-wrap:anywhere] sm:text-right">{v || "—"}</dd>
+          <dd className="min-w-0 break-words font-semibold text-navy [overflow-wrap:anywhere] sm:text-right">
+            {v || "—"}
+          </dd>
         </div>
       ))}
     </dl>

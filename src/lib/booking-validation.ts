@@ -1,6 +1,6 @@
 import { TIME_SLOTS } from "./knowledge";
 
-const BUSINESS_TIME_ZONE = "America/Toronto";
+const BUSINESS_TIME_ZONE = "America/Chicago"; // San Antonio, TX
 const MAX_BOOKING_DAYS_AHEAD = 14;
 const WEEKDAY_CLOSE_HOUR = 18;
 const SATURDAY_CLOSE_HOUR = 16;
@@ -12,8 +12,14 @@ function dateParts(date: string) {
   if (!match) throw new Error("Choose a valid appointment date.");
   const [, year, month, day] = match;
   const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  if (parsed.toISOString().slice(0, 10) !== date) throw new Error("Choose a valid appointment date.");
-  return { year: Number(year), month: Number(month), day: Number(day), weekday: parsed.getUTCDay() };
+  if (parsed.toISOString().slice(0, 10) !== date)
+    throw new Error("Choose a valid appointment date.");
+  return {
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+    weekday: parsed.getUTCDay(),
+  };
 }
 
 function businessDateKey(date: Date) {
@@ -29,7 +35,9 @@ function businessDateKey(date: Date) {
 
 export function bookingDayBounds(date: string) {
   const parts = dateParts(date);
-  const nextDay = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + 1)).toISOString().slice(0, 10);
+  const nextDay = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + 1))
+    .toISOString()
+    .slice(0, 10);
   return {
     start: businessLocalToIso(date, "12:00 AM"),
     end: businessLocalToIso(nextDay, "12:00 AM"),
@@ -40,7 +48,8 @@ export function bookingDayBounds(date: string) {
 export function validateBookingDate(date: string, now = new Date()) {
   const bounds = bookingDayBounds(date);
   const today = businessDateKey(now);
-  const dayDifference = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  const dayDifference =
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
   if (dayDifference < 1 || dayDifference > MAX_BOOKING_DAYS_AHEAD) {
     throw new Error("Choose an appointment date within the next 14 days.");
   }
@@ -70,7 +79,13 @@ export function businessLocalToIso(date: string, label: string) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const localParts = formatter.formatToParts(new Date(instant));
     const part = (type: string) => Number(localParts.find((item) => item.type === type)?.value);
-    const renderedLocal = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"));
+    const renderedLocal = Date.UTC(
+      part("year"),
+      part("month") - 1,
+      part("day"),
+      part("hour"),
+      part("minute"),
+    );
     const adjustment = targetLocal - renderedLocal;
     instant += adjustment;
     if (adjustment === 0) return new Date(instant).toISOString();
@@ -78,13 +93,19 @@ export function businessLocalToIso(date: string, label: string) {
   throw new Error("That appointment time is not valid in the business time zone.");
 }
 
-export function validateBookingSlot(date: string, time: string, durationHours: number, now = new Date()) {
+export function validateBookingSlot(
+  date: string,
+  time: string,
+  durationHours: number,
+  now = new Date(),
+) {
   const weekday = validateBookingDate(date, now);
   if (weekday === 0) throw new Error("Appointments are not available on Sundays.");
 
   const slots = weekday === 6 ? TIME_SLOTS.slice(1, 3) : TIME_SLOTS;
   if (!slots.includes(time)) throw new Error("Choose an available appointment time.");
-  if (!Number.isFinite(durationHours) || durationHours <= 0) throw new Error("The selected service has an invalid duration.");
+  if (!Number.isFinite(durationHours) || durationHours <= 0)
+    throw new Error("The selected service has an invalid duration.");
 
   const startsAt = businessLocalToIso(date, time);
   const start = new Date(startsAt);
