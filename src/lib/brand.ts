@@ -33,8 +33,6 @@ export const BRAND = {
     mark: "/brand/kadin-mark.png",
     og: "/brand/kadin-og.jpg",
   },
-  /** Show the demo-mode indicator in the dashboard header. */
-  demoMode: true,
   /** The business whose sample data fills the demo. */
   demoBusiness: {
     name: "Kadin Street Detail",

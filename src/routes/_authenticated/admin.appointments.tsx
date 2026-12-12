@@ -28,6 +28,9 @@ import {
 } from "@/lib/format";
 import { adminHead, bookingAmount, serviceMode } from "@/lib/workspace";
 export const Route = createFileRoute("/_authenticated/admin/appointments")({
+  validateSearch: (s: Record<string, unknown>): { status?: string } => ({
+    status: typeof s.status === "string" ? s.status : undefined,
+  }),
   head: () => adminHead("Bookings"),
   component: Appointments,
 });
@@ -35,7 +38,7 @@ function Appointments() {
   const a = useAppointments();
   const leads = useLeads();
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(Route.useSearch().status ?? "");
   const [mode, setMode] = useState("");
   const [date, setDate] = useState("");
   const [sort, setSort] = useState("appointment");

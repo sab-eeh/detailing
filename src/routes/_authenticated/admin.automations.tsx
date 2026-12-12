@@ -5,7 +5,6 @@ import { Zap, Filter, Play, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { PageTitle, Panel, RowsSkeleton, StatusBadge } from "@/components/admin/ui";
-import { RunDemoButton } from "@/components/admin/RunDemo";
 import {
   useAutomationRuns,
   useAutomations,
@@ -109,7 +108,6 @@ function Automations() {
       <PageTitle
         title="Automation Center"
         subtitle="The workflows running your customer journey in the background."
-        actions={<RunDemoButton />}
       />
       {autos.isLoading ? (
         <RowsSkeleton />

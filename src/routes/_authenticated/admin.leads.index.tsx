@@ -33,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/admin/leads/")({
     q: typeof s.q === "string" ? s.q : undefined,
   }),
   component: LeadsPage,
-  head: () => adminHead("Leads & Inquiries"),
+  head: () => adminHead("Inquiries"),
 });
 
 function LeadsPage() {
@@ -71,7 +71,7 @@ function LeadsPage() {
   return (
     <div className="space-y-5">
       <PageTitle
-        title="Leads & Inquiries"
+        title="Inquiries"
         subtitle={`${rows.length} of ${leads.data?.length ?? 0} inquiries`}
         actions={
           <Button asChild variant="outline">

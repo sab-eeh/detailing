@@ -413,6 +413,10 @@ html:has(.site) {
   outline: 2px solid var(--s-brand);
   outline-offset: 2px;
 }
+/* Headings focused by script on step change are not interactive; no ring. */
+.site [tabindex="-1"]:focus-visible {
+  outline: none;
+}
 .site section[id] {
   scroll-margin-top: 88px;
 }

@@ -3,23 +3,17 @@ import { useState } from "react";
 import {
   LayoutGrid,
   Users,
-  Columns3,
   Contact,
-  Car,
   FileText,
   CalendarClock,
   CalendarDays,
-  MessagesSquare,
   BellRing,
-  Workflow,
   Wrench,
   BarChart3,
   Settings,
   Menu,
   LogOut,
-  RotateCcw,
   ExternalLink,
-  Loader2,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
@@ -27,22 +21,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { DetailingMark } from "@/components/admin/DetailingMark";
 import { BRAND } from "@/lib/brand";
-import { RunDemoButton } from "@/components/admin/RunDemo";
-import { resetDemo } from "@/lib/actions";
-import { useInvalidate } from "@/lib/admin-data";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -64,31 +44,27 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const NAV = [
   {
-    group: "Main",
+    group: "Daily work",
     items: [
       { to: "/admin", label: "Overview", icon: LayoutGrid, exact: true },
       { to: "/admin/appointments", label: "Bookings", icon: CalendarClock },
       { to: "/admin/calendar", label: "Calendar", icon: CalendarDays },
-    ],
-  },
-  {
-    group: "Customers",
-    items: [
+      { to: "/admin/leads", label: "Inquiries", icon: Users },
       { to: "/admin/customers", label: "Customers", icon: Contact },
-      { to: "/admin/vehicles", label: "Vehicles", icon: Car },
-      { to: "/admin/leads", label: "Leads & Inquiries", icon: Users },
     ],
   },
   {
     group: "Business",
     items: [
-      { to: "/admin/services", label: "Services & Pricing", icon: Wrench },
-      { to: "/admin/revenue", label: "Revenue & Payments", icon: FileText },
+      { to: "/admin/services", label: "Services & prices", icon: Wrench },
+      { to: "/admin/revenue", label: "Earnings", icon: FileText },
       { to: "/admin/analytics", label: "Reports", icon: BarChart3 },
+      { to: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
-  { group: "System", items: [{ to: "/admin/settings", label: "Settings", icon: Settings }] },
 ] as const;
+// Pages reached from other pages, not the sidebar; still need a header label.
+const EXTRA_LABELS = [{ to: "/admin/vehicles", label: "Vehicles" }];
 
 function SideNav({
   onNavigate,
@@ -139,30 +115,20 @@ function AdminLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobile, setMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const invalidate = useInvalidate();
   const reminders = useFollowUps();
+  const dueCount =
+    reminders.data?.filter((f) => ["pending", "scheduled"].includes(f.status)).length ?? 0;
   const nav = useNavigate();
   const pageLabel = (() => {
-    const items = NAV.flatMap((g) => g.items as readonly { to: string; label: string }[]);
+    const items = [
+      ...NAV.flatMap((g) => g.items as readonly { to: string; label: string }[]),
+      ...EXTRA_LABELS,
+    ];
     const hit = [...items]
       .sort((a, b) => b.to.length - a.to.length)
       .find((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
     return hit?.label ?? "Overview";
   })();
-
-  async function doReset() {
-    setResetting(true);
-    try {
-      await resetDemo();
-      await invalidate();
-      toast.success("Demo restored to its original state.");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Reset failed");
-    } finally {
-      setResetting(false);
-    }
-  }
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -235,14 +201,6 @@ function AdminLayout() {
             <PanelLeftOpen className="h-4 w-4" />
           </Button>
         )}
-        {!collapsed && BRAND.demoMode && (
-          <div className="mx-3 mt-3 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-2">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky">
-              Demo workspace
-            </p>
-            <p className="text-sm font-bold text-navy-foreground">{BRAND.demoBusiness.name}</p>
-          </div>
-        )}
         <SideNav collapsed={collapsed} />
         {footer(collapsed)}
       </aside>
@@ -272,13 +230,8 @@ function AdminLayout() {
             >
               <Menu />
             </Button>
-            {BRAND.demoMode && (
-              <span className="inline-flex items-center gap-2 rounded border border-warning/30 bg-warning-soft px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-warning">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-warning" /> Demo mode
-              </span>
-            )}
             <div className="hidden min-w-0 items-center gap-2 text-sm sm:flex">
-              <span className="truncate font-semibold text-slate">{BRAND.demoBusiness.name}</span>
+              <span className="truncate font-semibold text-slate">{BRAND.productName}</span>
               <span className="text-mist">/</span>
               <span className="truncate font-bold text-navy">{pageLabel}</span>
             </div>
@@ -286,8 +239,18 @@ function AdminLayout() {
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Notifications">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="relative"
+                  aria-label={`Reminders${dueCount ? `, ${dueCount} due` : ""}`}
+                >
                   <BellRing />
+                  {dueCount > 0 && (
+                    <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground">
+                      {dueCount}
+                    </span>
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
@@ -309,34 +272,6 @@ function AdminLayout() {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            {BRAND.demoMode && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline" size="sm" disabled={resetting}>
-                    {resetting ? <Loader2 className="animate-spin" /> : <RotateCcw />}
-                    <span className="hidden sm:inline">Reset demo</span>
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Reset the demo workspace?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      All leads, customers, quotes and appointments return to the original seeded
-                      state. Anything created during this session is removed.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={doReset}>Reset demo</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-            {BRAND.demoMode && (
-              <div className="hidden md:block">
-                <RunDemoButton />
-              </div>
-            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary" size="icon" aria-label="Profile menu">
