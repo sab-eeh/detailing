@@ -250,7 +250,7 @@
 
 /* Scoped owner workspace: the public website retains its own editorial style. */
 .admin-workspace {
-  /* Owner workspace in the brand palette: graphite ink, black sidebar, metallic gold actions. */
+  /* Owner workspace in the brand palette: graphite ink, black sidebar, Vincent blue actions. */
   --radius: 0.75rem;
   --background: #f5f5f3;
   --foreground: #16171a;
@@ -262,35 +262,35 @@
   --navy-muted: #9a9ca3;
   --slate: #5d616a;
   --mist: #d4d4d8;
-  --sky: #d9a92b;
+  --sky: #3d7bff;
   --muted-foreground: var(--slate);
   --muted: #f0f0ee;
   --border: #e7e7e4;
   --input: #dcdcd8;
-  --primary: #8a6400;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
-  --ring: #b8860b;
-  --accent: #fbf3dc;
-  --accent-foreground: #6b4e00;
+  --ring: #2f6bff;
+  --accent: #e6eeff;
+  --accent-foreground: #173ea8;
   --secondary: #f0f0ee;
   --secondary-foreground: #16171a;
   --info-soft: #f1f1ef;
   --success: #12805c;
   --warning: #b7791f;
   --destructive: #d23f31;
-  --chart-1: #c8971a;
+  --chart-1: #2f6bff;
   --chart-2: #52525b;
   --chart-3: #16171a;
   --chart-4: #d4d4d8;
   --chart-5: #a1a1aa;
   --sidebar: #0c0c0e;
   --sidebar-foreground: #b4b6bc;
-  --sidebar-primary: #f2c230;
+  --sidebar-primary: #4f8cff;
   --sidebar-primary-foreground: #0c0c0e;
   --sidebar-accent: #1c1c20;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #26262b;
-  --sidebar-ring: #f2c230;
+  --sidebar-ring: #4f8cff;
 }
 .admin-workspace :is(h1, h2, h3, p, span, th, label, a) {
   letter-spacing: 0;
@@ -356,8 +356,8 @@
   --s-ink: #0b0c0e;
   --s-muted: #5d636d;
   --s-line: rgb(15 17 20 / 0.09);
-  /* Kadin Street Detail: deep metallic gold (AA on light surfaces) */
-  --s-brand: #8a6400;
+  /* Vincent On Point: deep detailing blue (AA on light surfaces) */
+  --s-brand: #1d4ed8;
   --s-on-brand: #ffffff;
   --s-solid: #0b0c0e;
   --s-on-solid: #ffffff;
@@ -374,9 +374,9 @@
   --s-ink: #f2f4f7;
   --s-muted: #a7abb2;
   --s-line: rgb(255 255 255 / 0.09);
-  /* Kadin Street Detail: metallic gold on black */
-  --s-brand: #f2c230;
-  --s-on-brand: #0a0a0a;
+  /* Vincent On Point: electric blue on black */
+  --s-brand: #4f8cff;
+  --s-on-brand: #050a18;
   --s-solid: #f2f4f7;
   --s-on-solid: #070708;
   --s-glass: rgb(18 18 20 / 0.6);

@@ -34,8 +34,8 @@ describe("owner workspace rules", () => {
         durationHours: 1,
       },
     ];
-    expect(bookingCart(["test"], ["engine-bay"], catalog).price).toBe(202);
+    expect(bookingCart(["test"], ["engine-bay"], catalog).price).toBe(173);
     expect(bookingCart(["test"], ["engine-bay"], catalog).durationHours).toBe(1.5);
-    expect(bookingCart(["test"], ["engine-bay"], catalog, "truck").price).toBe(239);
+    expect(bookingCart(["test"], ["engine-bay"], catalog, "truck").price).toBe(210);
   });
 });

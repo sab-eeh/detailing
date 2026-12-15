@@ -29,7 +29,7 @@ export const DEMO_STEPS: DemoStep[] = [
   {
     key: "quote",
     label: "Quote generated",
-    detail: "Itemized ceramic coating quote for $1,200 is sent.",
+    detail: "Itemized ceramic coating quote for $650 is sent.",
   },
   {
     key: "booked",
@@ -48,7 +48,7 @@ function nextFriday() {
   const d = new Date(now);
   const dow = now.getDay();
   d.setDate(now.getDate() + ((5 - dow + 7) % 7 || 7));
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(d);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(d);
 }
 
 type Ctx = {
@@ -96,8 +96,8 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         first_name: "John",
         last_name: "Smith",
         email: `john.smith+${Date.now() % 10000}@example.com`,
-        phone: "(210) 555-0142",
-        city: "San Antonio, TX",
+        phone: "(714) 555-0142",
+        city: "Irvine, CA",
       });
       return { ...ctx, customerId, serviceId: svc?.id };
     }
@@ -115,7 +115,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         service_id: ctx.serviceId,
         source: "website",
         status: "new",
-        estimated_value: 1200,
+        estimated_value: 650,
         preferred_date: nextFriday(),
         preferred_time: "Morning",
         vehicle_condition: "Good",
@@ -141,7 +141,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "sms",
         direction: "outbound",
         automated: true,
-        body: "Hi John, thanks for reaching out to Kadin Street Detail! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
+        body: "Hi John, thanks for reaching out to Vincent On Point Detailing! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
       });
       await act(
         ctx,
@@ -181,35 +181,35 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
       await supabase.from("quote_items").insert([
         {
           quote_id: quoteId,
-          description: "Ceramic Coating — 5-year package",
+          description: "Ceramic Coating",
           quantity: 1,
-          unit_price: 899,
+          unit_price: 400,
           sort: 0,
         },
         {
           quote_id: quoteId,
           description: "Single-stage paint correction",
           quantity: 1,
-          unit_price: 201,
+          unit_price: 175,
           sort: 1,
         },
         {
           quote_id: quoteId,
-          description: "Wheel face & glass coating",
+          description: "Executive Detail (prep)",
           quantity: 1,
-          unit_price: 100,
+          unit_price: 75,
           sort: 2,
         },
       ]);
       await supabase.from("leads").update({ status: "quoted" }).eq("id", ctx.leadId!);
-      await act(ctx, "quote", "Quote created", "$1,200 ceramic coating quote sent");
+      await act(ctx, "quote", "Quote created", "$650 ceramic coating quote sent");
       await ins("messages", {
         customer_id: ctx.customerId,
         lead_id: ctx.leadId,
         channel: "email",
         direction: "outbound",
         automated: true,
-        body: "Your Kadin Street Detail quote is ready: Ceramic Coating for your 2024 BMW M4 — $1,200. Friday 10:00 AM is available.",
+        body: "Your Vincent On Point quote is ready: Ceramic Coating for your 2024 BMW M4 — $650. Friday 10:00 AM is available.",
       });
       return { ...ctx, quoteId };
     }
@@ -233,7 +233,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "sms",
         direction: "outbound",
         automated: true,
-        body: "You're confirmed for Friday at 10:00 AM for mobile detailing in San Antonio. See you then!",
+        body: "You're confirmed for Friday at 10:00 AM for mobile detailing at your place in Irvine. See you then!",
       });
       return { ...ctx, startsAt };
     }

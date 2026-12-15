@@ -53,7 +53,7 @@ export function BookingWizard({
     vehicle: vehicleId,
     services: serviceId ? [serviceId] : ([] as string[]),
     addons: [] as string[],
-    mode: "Drop-off",
+    mode: "Mobile", // Vincent On Point is a mobile-first business
     location: "",
     date: dayKey(new Date(Date.now() + 86400000)),
     time: "",
@@ -244,7 +244,7 @@ export function BookingWizard({
             {step === 3 && (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  {["Drop-off", "Mobile"].map((mode) => (
+                  {["Mobile", "Drop-off"].map((mode) => (
                     <Button
                       key={mode}
                       variant={f.mode === mode ? "default" : "outline"}

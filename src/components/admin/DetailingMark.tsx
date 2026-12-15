@@ -1,7 +1,7 @@
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** Business logo: mascot mark when compact, gold wordmark otherwise (works on light and dark surfaces). */
+/** Business logo: mascot mark when compact, chrome-and-blue wordmark otherwise (works on light and dark surfaces). */
 export function DetailingMark({
   compact = false,
   className = "",

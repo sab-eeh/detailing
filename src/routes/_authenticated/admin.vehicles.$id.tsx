@@ -17,13 +17,11 @@ export const Route = createFileRoute("/_authenticated/admin/vehicles/$id")({
 });
 
 const NEXT: Record<string, [string, number]> = {
-  "ceramic-coating": ["Maintenance Detail", 42],
-  "paint-protection-film": ["Maintenance Detail", 42],
+  "express-detail": ["Express Detail", 21],
+  "executive-detail": ["Express Detail", 30],
+  "ceramic-coating": ["Express Detail", 30],
   "paint-correction": ["Ceramic Coating", 14],
-  "full-detail": ["Maintenance Detail", 60],
-  "interior-detail": ["Full Detail", 90],
-  "maintenance-detail": ["Maintenance Detail", 42],
-  "fleet-detailing": ["Fleet / Commercial Detailing", 30],
+  "odor-removal": ["Executive Detail", 60],
 };
 
 function VehicleProfile() {

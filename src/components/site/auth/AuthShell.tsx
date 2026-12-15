@@ -43,13 +43,13 @@ export function AuthShell({
             <Link
               to="/"
               aria-label={`${BRAND.productName} home`}
-              className="flex h-10 items-center rounded-xl bg-black/80 px-2 ring-1 ring-[#d4a72c]/40 backdrop-blur"
+              className="flex h-10 items-center rounded-xl bg-black/80 px-2 ring-1 ring-[#2f6bff]/40 backdrop-blur"
             >
               <img
                 src={BRAND.logo.wordmark}
                 alt=""
-                width={503}
-                height={160}
+                width={703}
+                height={271}
                 className="h-[86%] w-auto"
               />
             </Link>

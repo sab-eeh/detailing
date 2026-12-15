@@ -86,12 +86,12 @@ export function Logo() {
       className="group flex items-center gap-2.5"
       aria-label={`${BRAND.productName} home`}
     >
-      <span className="flex h-10 items-center rounded-xl bg-black px-2 ring-1 ring-[#d4a72c]/40 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105 sm:h-11">
+      <span className="flex h-10 items-center rounded-xl bg-black px-2 ring-1 ring-[#2f6bff]/40 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105 sm:h-11">
         <img
           src={BRAND.logo.wordmark}
           alt=""
-          width={503}
-          height={160}
+          width={703}
+          height={271}
           className="h-[86%] w-auto"
           decoding="async"
         />
@@ -322,14 +322,14 @@ function Footer() {
               height={427}
               loading="lazy"
               decoding="async"
-              className="w-64 rounded-2xl ring-1 ring-[#d4a72c]/30 sm:w-72"
+              className="w-64 rounded-2xl ring-1 ring-[#2f6bff]/30 sm:w-72"
             />
           </Link>
           <p className="mt-4 max-w-sm text-s-muted">
             {BRAND.tagline} {BRAND.positioning.join(" • ")}.
           </p>
           <p className="mt-3 flex items-center gap-2 text-sm text-s-muted">
-            <MapPin className="size-4 text-s-brand" aria-hidden /> {BRAND.location}
+            <MapPin className="size-4 text-s-brand" aria-hidden /> Mobile service · {BRAND.location}
           </p>
           <a
             href={BRAND.instagram.url}

@@ -181,7 +181,7 @@ async function resolveCart(
     addons.reduce((t, a) => t + a.durationHours, 0);
   const size = input.vehicleSize ?? "sedan";
   const price =
-    services.reduce((t, s) => t + sizedPrice(s.price_from, size), 0) +
+    services.reduce((t, s) => t + sizedPrice(s.price_from, size, s.slug), 0) +
     addons.reduce((t, a) => t + a.price, 0);
   const label = [
     vehicleSize(size).name,

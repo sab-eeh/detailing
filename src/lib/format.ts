@@ -1,5 +1,5 @@
 import { businessLocalToIso } from "./booking-validation";
-export const TZ = "America/Chicago"; // San Antonio, TX
+export const TZ = "America/Los_Angeles"; // Orange County, CA
 
 export const money = (n: number | null | undefined) =>
   new Intl.NumberFormat("en-US", {

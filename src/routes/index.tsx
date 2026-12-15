@@ -15,8 +15,8 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
 
-const title = `${BRAND.productName} — Auto Detailing in ${BRAND.location}`;
-const description = `${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing in ${BRAND.location}. ${BRAND.bookingMethod} on Instagram ${BRAND.instagram.handle} or book online.`;
+const title = `${BRAND.productName} — Mobile Auto Detailing in ${BRAND.location}`;
+const description = `${BRAND.tagline} Mobile auto detailing across ${BRAND.location} — Express and Executive details, ceramic coating and paint correction. ${BRAND.bookingMethod} on Instagram ${BRAND.instagram.handle} or book online.`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
@@ -27,9 +27,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: BRAND.logo.og },
+      { property: "og:image", content: `${BRAND.siteUrl}${BRAND.logo.og}` },
+      { property: "og:url", content: BRAND.siteUrl },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: BRAND.logo.og },
+      { name: "twitter:image", content: `${BRAND.siteUrl}${BRAND.logo.og}` },
     ],
     links: [{ rel: "preload", as: "image", href: "/images/hero.webp" }],
   }),

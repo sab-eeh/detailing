@@ -74,19 +74,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${BRAND.productName} — Auto Detailing in ${BRAND.location}` },
+      { title: `${BRAND.productName} — Mobile Auto Detailing in ${BRAND.location}` },
       {
         name: "description",
-        content: `${BRAND.productName}: ${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing in ${BRAND.location}. ${BRAND.bookingMethod} on Instagram ${BRAND.instagram.handle}.`,
+        content: `${BRAND.productName}: ${BRAND.tagline} Mobile auto detailing across ${BRAND.location}. ${BRAND.bookingMethod} on Instagram ${BRAND.instagram.handle}.`,
       },
       { name: "theme-color", content: "#070708" },
       { property: "og:site_name", content: BRAND.productName },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: BRAND.logo.og },
+      { property: "og:image", content: `${BRAND.siteUrl}${BRAND.logo.og}` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "canonical", href: BRAND.siteUrl },
       { rel: "icon", type: "image/png", href: "/brand/favicon.png" },
       { rel: "apple-touch-icon", href: "/brand/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
