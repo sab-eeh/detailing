@@ -48,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 function greeting() {
   const h = Number(
     new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Chicago",
+      timeZone: "America/Los_Angeles",
       hour: "numeric",
       hour12: false,
     }).format(new Date()),

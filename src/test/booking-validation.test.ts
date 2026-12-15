@@ -9,12 +9,12 @@ import {
 const now = new Date("2026-10-12T12:00:00.000Z");
 
 describe("public booking validation", () => {
-  it("converts business-local times correctly in San Antonio (Central) time", () => {
-    expect(businessLocalToIso("2026-10-13", "8:00 AM")).toBe("2026-10-13T13:00:00.000Z");
-    expect(businessLocalToIso("2026-11-03", "8:00 AM")).toBe("2026-11-03T14:00:00.000Z");
+  it("converts business-local times correctly in Orange County (Pacific) time", () => {
+    expect(businessLocalToIso("2026-10-13", "8:00 AM")).toBe("2026-10-13T15:00:00.000Z");
+    expect(businessLocalToIso("2026-11-03", "8:00 AM")).toBe("2026-11-03T16:00:00.000Z");
     expect(bookingDayBounds("2026-10-13")).toEqual({
-      start: "2026-10-13T05:00:00.000Z",
-      end: "2026-10-14T05:00:00.000Z",
+      start: "2026-10-13T07:00:00.000Z",
+      end: "2026-10-14T07:00:00.000Z",
       weekday: 2,
     });
     expect(
@@ -28,7 +28,7 @@ describe("public booking validation", () => {
   });
 
   it("allows only future slots in the configured booking window and weekly schedule", () => {
-    expect(validateBookingSlot("2026-10-13", "8:00 AM", 4, now)).toBe("2026-10-13T13:00:00.000Z");
+    expect(validateBookingSlot("2026-10-13", "8:00 AM", 4, now)).toBe("2026-10-13T15:00:00.000Z");
     expect(() => validateBookingSlot("2026-10-27", "8:00 AM", 2, now)).toThrow(
       "within the next 14 days",
     );

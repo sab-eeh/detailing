@@ -1,6 +1,8 @@
-# Kadin Street Detail
+# Vincent On Point Detailing
 
-Public website, online booking and owner dashboard for an auto detailing business.
+Public website, online booking and owner dashboard for Vincent On Point Detailing — mobile auto detailing in Orange County, CA.
+
+- **Demo URL:** https://vincent-on-point-detailing.vercel.app (set in `src/lib/brand.ts` → `siteUrl`)
 
 - **Stack:** TanStack Start (React 19, file-based routing, server functions), Tailwind CSS 4, Supabase (Postgres + Auth), Motion.
 - **Hosting:** Vercel (`vercel.json`). Any other host works with a Node server build.

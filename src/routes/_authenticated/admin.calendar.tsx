@@ -149,7 +149,7 @@ function CalendarPage() {
               (x) =>
                 Number(
                   new Intl.DateTimeFormat("en-US", {
-                    timeZone: "America/Chicago",
+                    timeZone: "America/Los_Angeles",
                     hour: "numeric",
                     hour12: false,
                   }).format(new Date(x.starts_at)),
@@ -238,7 +238,7 @@ function CalendarPage() {
           </div>
         </div>
       )}
-      <p className="text-xs text-slate">Times shown in Central Time (San Antonio, TX).</p>
+      <p className="text-xs text-slate">Times shown in Pacific Time (Orange County, CA).</p>
       <AppointmentSheet appt={current} onClose={() => setSel(null)} />
     </div>
   );

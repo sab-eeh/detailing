@@ -1,21 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import {
-  ArrowRight,
-  CalendarCheck,
-  Droplets,
-  Instagram,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, CalendarCheck, Truck, Instagram, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BRAND } from "@/lib/brand";
 import { ease, FadeUp, Img } from "../anim";
 
 const chips = [
+  { Icon: Truck, label: "Mobile — we come to you" },
+  { Icon: Sparkles, label: "Express & Executive details" },
   { Icon: ShieldCheck, label: "Ceramic coating" },
-  { Icon: Sparkles, label: "Paint correction" },
-  { Icon: Droplets, label: "Interior deep clean" },
 ];
 
 // Softer than the site-wide ease: long, even deceleration for the headline.
@@ -151,14 +144,14 @@ export function Hero() {
 
         <h1
           id="hero-title"
-          aria-label="Showroom finish. Every single drive."
+          aria-label="Showroom finish. Right in your driveway."
           className="mx-auto mt-5 max-w-4xl text-[clamp(2.7rem,7.2vw,6rem)] font-extrabold leading-[0.98]"
         >
           <span aria-hidden>
             <Rise delay={0.35}>Showroom</Rise> <RotatingWord delay={0.45} />
             <br />
-            <Rise delay={0.6}>Every</Rise> <Rise delay={0.68}>single</Rise>{" "}
-            <Rise delay={0.76}>drive.</Rise>
+            <Rise delay={0.6}>Right</Rise> <Rise delay={0.68}>in your</Rise>{" "}
+            <Rise delay={0.76}>driveway.</Rise>
           </span>
         </h1>
 
@@ -168,8 +161,9 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: smooth, delay: 1 }}
         >
-          {BRAND.productName} — {BRAND.tagline.toLowerCase()} {BRAND.bookingMethod} on Instagram or
-          pick your vehicle, service and time online.
+          {BRAND.productName} brings the full detail to your home or work across {BRAND.location}.{" "}
+          {BRAND.tagline} {BRAND.bookingMethod} on Instagram or pick your vehicle, service and time
+          online.
         </motion.p>
         <motion.div
           className="mt-9 flex flex-wrap justify-center gap-3"
@@ -201,7 +195,7 @@ export function Hero() {
           <Img
             name="hero"
             priority
-            alt="Gloss black coupe in a bright detailing studio"
+            alt="Freshly detailed gloss black coupe"
             className="h-full w-full object-cover object-[60%_50%]"
           />
         </motion.div>
@@ -237,8 +231,8 @@ export function Hero() {
               <CalendarCheck className="size-4 text-s-brand" aria-hidden /> Online booking
             </p>
             <p className="mt-2 text-sm text-s-muted">
-              DM {BRAND.instagram.handle} on Instagram, or pick your vehicle, service and an open
-              time slot here. No payment needed to book.
+              Pick your vehicle, service and an open time and we'll pull up to you. Or DM{" "}
+              {BRAND.instagram.handle}. No payment needed to book.
             </p>
           </FadeUp>
         </div>

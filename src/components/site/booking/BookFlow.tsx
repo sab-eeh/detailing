@@ -42,15 +42,13 @@ import { ease, Img } from "../anim";
 const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
 const LAST = STEPS.length - 1;
 const MAX_VISIT_HOURS = 10;
-const DRAFT_KEY = "kadin-booking-draft";
+const DRAFT_KEY = "vincent-booking-draft";
 const SERVICE_IMAGES: Record<string, string> = {
-  "full-detail": "gallery-c63",
+  "express-detail": "photo-foam-wash",
+  "executive-detail": "gallery-supra",
   "ceramic-coating": "gallery-corvette",
   "paint-correction": "gallery-rs5",
-  "paint-protection-film": "gallery-rangerover",
-  "interior-detail": "gallery-supra",
-  "maintenance-detail": "photo-foam-wash",
-  "fleet-detailing": "gallery-modely",
+  "odor-removal": "gallery-modely",
 };
 const VEHICLE_IMAGES: Record<VehicleSizeId, string> = {
   coupe: "hero",
@@ -120,7 +118,7 @@ const hours = (h: number) => {
   const m = Math.round(h * 60);
   return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;
 };
-/** US phone as the user types: (210) 555-0134. */
+/** US phone as the user types: (714) 555-0134. */
 function formatPhone(v: string) {
   const d = v
     .replace(/\D/g, "")
@@ -174,7 +172,7 @@ function downloadIcs(opts: {
     "VERSION:2.0",
     `PRODID:-//${BRAND.productName}//Booking//EN`,
     "BEGIN:VEVENT",
-    `UID:${stamp(start)}-${Math.random().toString(36).slice(2)}@kadin`,
+    `UID:${stamp(start)}-${Math.random().toString(36).slice(2)}@vincentonpoint`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
@@ -441,7 +439,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
             <li key={s.slug} className="flex justify-between gap-4">
               <span className="min-w-0">{s.name}</span>
               <span className="font-semibold tabular-nums">
-                {money(sizedPrice(s.priceFrom, size))}
+                {money(sizedPrice(s.priceFrom, size, s.slug))}
               </span>
             </li>
           ))}
@@ -869,7 +867,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                           </span>
                           <span className="shrink-0 text-right">
                             <span className="block font-extrabold tabular-nums">
-                              {money(sizedPrice(s.priceFrom, size))}
+                              {money(sizedPrice(s.priceFrom, size, s.slug))}
                             </span>
                             <span
                               className={cn(
@@ -1031,7 +1029,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                             autoComplete={ac}
                             value={f[k]}
                             onChange={set(k)}
-                            placeholder={k === "phone" ? "(210) 555-0134" : undefined}
+                            placeholder={k === "phone" ? "(714) 555-0134" : undefined}
                             aria-invalid={!!errors[k]}
                             aria-describedby={errors[k] ? `${k}-err` : undefined}
                             className={inputCls}

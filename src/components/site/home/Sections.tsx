@@ -28,13 +28,11 @@ import { FadeUp, Img, ScrollWords, TextReveal } from "../anim";
 
 /** Catalog slugs come from the database; unknown slugs fall back to a generic photo. */
 const SERVICE_IMAGES: Record<string, string> = {
-  "full-detail": "gallery-c63",
+  "express-detail": "photo-foam-wash",
+  "executive-detail": "gallery-supra",
   "ceramic-coating": "gallery-corvette",
   "paint-correction": "gallery-rs5",
-  "paint-protection-film": "gallery-rangerover",
-  "interior-detail": "gallery-supra",
-  "maintenance-detail": "photo-foam-wash",
-  "fleet-detailing": "gallery-modely",
+  "odor-removal": "gallery-modely",
 };
 
 function SectionHead({
@@ -71,11 +69,12 @@ function SectionHead({
 }
 
 const MARQUEE = [
+  "Mobile detailing",
+  "Express detail",
+  "Executive detail",
   "Ceramic coating",
   "Paint correction",
-  "Paint protection film",
-  "Interior detailing",
-  "Maintenance washes",
+  "Odor removal",
   "Headlight restoration",
 ];
 
@@ -104,7 +103,7 @@ export function Statement() {
       <div className="mx-auto max-w-5xl">
         <ScrollWords
           className="text-[clamp(1.7rem,3.6vw,3.1rem)] font-bold leading-[1.18] tracking-tight"
-          text={`${BRAND.tagline} Quick, affordable, quality results — every ride gets the care it deserves, finished until you can see your reflection in it.`}
+          text={`${BRAND.tagline} Every car, SUV and truck gets the same attention to detail — at your home or work anywhere in Orange County, finished until you can see your reflection in it.`}
         />
       </div>
     </section>
@@ -119,8 +118,8 @@ export function Services() {
         <SectionHead
           id="services-title"
           eyebrow="Services"
-          title="Detailing built around *your* vehicle."
-          intro="Starting prices shown for a sedan. Your total adjusts to vehicle size when you book."
+          title="Every detail, *on point.*"
+          intro="Sedan prices shown. SUVs and trucks are priced by size when you book, and specialty work starts at the listed price."
         />
         <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {catalog.map((s, i) => (
@@ -169,12 +168,12 @@ const STEPS = [
   {
     Icon: Car,
     title: "Choose your vehicle",
-    text: "Coupe, sedan, SUV or truck — pricing is tailored to the size of your vehicle.",
+    text: "Sedan, SUV or truck — pricing follows the size of your vehicle, just like our menu.",
   },
   {
     Icon: ClipboardCheck,
     title: "Pick your services",
-    text: "Combine packages with add-ons. Your total and time update as you choose.",
+    text: "Express or Executive, plus add-ons like pet hair or headlight restoration. Your total updates as you go.",
   },
   {
     Icon: CalendarClock,
@@ -184,7 +183,7 @@ const STEPS = [
   {
     Icon: BadgeCheck,
     title: "Confirm — we handle the rest",
-    text: `Your request goes straight to ${BRAND.productName}, who confirms the appointment with you.`,
+    text: `Your request goes straight to ${BRAND.productName}, who confirms and then comes to you.`,
   },
 ];
 
@@ -204,7 +203,7 @@ export function Process() {
           </FadeUp>
           <div id="process-title">
             <TextReveal
-              text="From booking to *beading* water."
+              text="From booking to *your driveway.*"
               className="mt-4 text-[clamp(2.1rem,4.6vw,3.75rem)] font-extrabold leading-[1.02]"
             />
           </div>
@@ -250,13 +249,13 @@ export function Process() {
 }
 
 const RESULTS = [
-  { img: "gallery-rs5", label: "Paint correction" },
   { img: "gallery-corvette", label: "Ceramic coating" },
-  { img: "gallery-rangerover", label: "Paint protection film" },
-  { img: "gallery-supra", label: "Interior detailing" },
-  { img: "gallery-911", label: "Exterior enhancement" },
-  { img: "gallery-c63", label: "Gloss enhancement" },
-  { img: "gallery-modely", label: "Full detail" },
+  { img: "gallery-rs5", label: "Paint correction" },
+  { img: "gallery-supra", label: "Executive interior" },
+  { img: "gallery-c63", label: "Executive detail" },
+  { img: "gallery-911", label: "Exterior gloss" },
+  { img: "gallery-rangerover", label: "SUV detail" },
+  { img: "gallery-modely", label: "Express detail" },
 ];
 
 /** Pinned section: vertical scroll drives the gallery sideways. */
@@ -328,10 +327,41 @@ export function InstagramPosts() {
         <SectionHead
           id="instagram-title"
           eyebrow={`Instagram · ${BRAND.instagram.handle}`}
-          title="Fresh off the *street.*"
+          title="On point, *every* time."
           intro={`Latest work from ${BRAND.productName} in ${BRAND.location}. ${BRAND.bookingMethod}.`}
         />
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {BRAND.instagram.featuredPosts.length === 0 && (
+          <FadeUp className="mt-12">
+            <a
+              href={BRAND.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group grid overflow-hidden rounded-[28px] border border-s-line bg-black text-white sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+            >
+              <img
+                src={BRAND.logo.fullSmall}
+                alt={`${BRAND.productName} logo`}
+                width={640}
+                height={427}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <div className="flex flex-col justify-center gap-4 p-8 sm:p-10">
+                <Instagram className="size-7 text-s-brand" aria-hidden />
+                <p className="text-2xl font-extrabold">{BRAND.instagram.handle}</p>
+                <p className="text-white/75">
+                  Before-and-afters, specials and open spots are posted on Instagram first.{" "}
+                  {BRAND.bookingMethod}.
+                </p>
+                <span className="inline-flex items-center gap-2 font-bold text-s-brand">
+                  View profile <ArrowUpRight className="size-4" aria-hidden />
+                </span>
+              </div>
+            </a>
+          </FadeUp>
+        )}
+        <ul className="mt-12 grid gap-6 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
           {BRAND.instagram.featuredPosts.map((p, i) => (
             <FadeUp as="li" key={p.code} delay={i * 0.08}>
               <div className="overflow-hidden rounded-[24px] border border-s-line bg-white">
@@ -364,8 +394,8 @@ export function InstagramPosts() {
 const BENEFITS = [
   {
     Icon: ShieldCheck,
-    title: "Paint-safe process",
-    text: "pH-balanced products, two-bucket washes and measured paint before any polishing.",
+    title: "We come to you",
+    text: "Fully mobile across Orange County. Your car gets detailed while you work or relax at home.",
   },
   {
     Icon: Lightbulb,
@@ -374,8 +404,8 @@ const BENEFITS = [
   },
   {
     Icon: Receipt,
-    title: "Clear pricing",
-    text: "See your total before you book. Final price is confirmed after inspection.",
+    title: "Menu pricing",
+    text: "Sedan, SUV and truck prices are posted up front. Specialty work is confirmed after inspection.",
   },
   {
     Icon: CalendarClock,
@@ -402,7 +432,7 @@ export function Benefits() {
           <p className="s-eyebrow !text-white">Why owners choose us</p>
           <div id="benefits-title">
             <TextReveal
-              text="Care you can *see* in the reflection."
+              text="We don't cut corners. We *clean* them."
               className="mt-4 max-w-2xl text-[clamp(2.1rem,4.6vw,3.75rem)] font-extrabold leading-[1.02] text-white"
             />
           </div>
@@ -476,14 +506,14 @@ export function FinalCta() {
         <div className="relative">
           <div id="cta-title">
             <TextReveal
-              text="Ready when *your car* is."
+              text="Ready when *you* are."
               className="mx-auto max-w-3xl text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[1] text-white"
             />
           </div>
           <FadeUp delay={0.2}>
             <p className="mx-auto mt-6 max-w-md text-lg text-white/80">
-              {BRAND.tagline} {BRAND.bookingMethod} on Instagram, or book online in about two
-              minutes.
+              Mobile detailing across {BRAND.location}. {BRAND.bookingMethod} on Instagram, or book
+              online in about two minutes.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a
