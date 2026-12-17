@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from "react";
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 
-/** Word-by-word masked reveal. Wrap a word in *asterisks* to set it in the serif italic. */
+/** Word-by-word masked reveal. */
 export function TextReveal({
   text,
   as: Tag = "h2",
@@ -30,11 +30,7 @@ export function TextReveal({
         return (
           <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.1em] align-top">
             <motion.span
-              className={
-                serif
-                  ? "inline-block pr-[0.04em] font-display font-normal italic tracking-normal"
-                  : "inline-block"
-              }
+              className={serif ? "inline-block" : "inline-block"}
               initial={{ y: "110%" }}
               animate={{ y: shown ? "0%" : "110%" }}
               transition={{ duration: 0.9, ease, delay: delay + i * 0.06 }}

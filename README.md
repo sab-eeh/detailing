@@ -1,4 +1,4 @@
-# Kadin Street Detail
+# Demo Detailing
 
 Public website, online booking and owner dashboard for an auto detailing business.
 
@@ -41,7 +41,7 @@ VITE_AUTH_GOOGLE=true
 | `src/routes/account.tsx`           | Signed-in customers without dashboard access     |
 | `src/routes/_authenticated/admin*` | Owner dashboard (staff role required)            |
 | `src/lib/public.functions.ts`      | Public server functions: catalog, slots, booking |
-| `src/lib/brand.ts`                 | Business name, logo, Instagram, location         |
+| `src/lib/brand.ts`                 | Business name, tagline, location                 |
 | `drizzle/migrations`               | Database schema and RLS policies                 |
 
 ## Accounts and access

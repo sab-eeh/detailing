@@ -6,18 +6,9 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUp,
-  Instagram,
-  MapPin,
-  Menu,
-  Moon,
-  Sun,
-  UserRound,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUp, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { DetailingMark } from "@/components/admin/DetailingMark";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -27,7 +18,6 @@ const NAV = [
   { hash: "services", label: "Services" },
   { hash: "process", label: "Process" },
   { hash: "results", label: "Results" },
-  { hash: "instagram", label: "Instagram" },
   { hash: "faq", label: "FAQ" },
 ] as const;
 
@@ -86,16 +76,7 @@ export function Logo() {
       className="group flex items-center gap-2.5"
       aria-label={`${BRAND.productName} home`}
     >
-      <span className="flex h-10 items-center rounded-xl bg-black px-2 ring-1 ring-[#d4a72c]/40 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-105 sm:h-11">
-        <img
-          src={BRAND.logo.wordmark}
-          alt=""
-          width={503}
-          height={160}
-          className="h-[86%] w-auto"
-          decoding="async"
-        />
-      </span>
+      <DetailingMark className="h-9 text-s-ink" />
     </Link>
   );
 }
@@ -173,7 +154,7 @@ function Nav() {
         )}
       >
         <Logo />
-        <ul className="hidden items-center gap-1 md:flex" onMouseLeave={() => setHovered(null)}>
+        <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
           {NAV.map((n, i) => (
             <motion.li
               key={n.hash}
@@ -224,7 +205,7 @@ function Nav() {
           <Link
             to={account.to}
             title={account.label}
-            className="hidden size-11 place-items-center rounded-full text-s-muted transition-colors hover:bg-s-ink/[0.07] hover:text-s-ink md:grid"
+            className="hidden size-11 place-items-center rounded-full text-s-muted transition-colors hover:bg-s-ink/[0.07] hover:text-s-ink lg:grid"
           >
             <UserRound className="size-5" aria-hidden />
             <span className="sr-only">{account.label}</span>
@@ -234,7 +215,7 @@ function Nav() {
           </Link>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full md:hidden"
+            className="grid size-11 place-items-center rounded-full lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
@@ -262,7 +243,7 @@ function Nav() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.35, ease }}
-            className="glass mx-auto mt-2 max-w-6xl origin-top rounded-3xl p-3 md:hidden"
+            className="glass mx-auto mt-2 max-w-6xl origin-top rounded-3xl p-3 lg:hidden"
           >
             <ul>
               {NAV.map((n, i) => (
@@ -315,30 +296,14 @@ function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link to="/" aria-label={`${BRAND.productName} home`} className="block w-fit">
-            <img
-              src={BRAND.logo.fullSmall}
-              alt=""
-              width={640}
-              height={427}
-              loading="lazy"
-              decoding="async"
-              className="w-64 rounded-2xl ring-1 ring-[#d4a72c]/30 sm:w-72"
-            />
+            <DetailingMark className="h-10 text-s-ink" />
           </Link>
           <p className="mt-4 max-w-sm text-s-muted">
-            {BRAND.tagline} {BRAND.positioning.join(" • ")}.
+            {BRAND.tagline} Book a wash, polish or coating online in about two minutes.
           </p>
           <p className="mt-3 flex items-center gap-2 text-sm text-s-muted">
             <MapPin className="size-4 text-s-brand" aria-hidden /> {BRAND.location}
           </p>
-          <a
-            href={BRAND.instagram.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex w-fit items-center gap-2 text-sm font-semibold text-s-ink hover:text-s-brand"
-          >
-            <Instagram className="size-4 text-s-brand" aria-hidden /> {BRAND.instagram.handle}
-          </a>
           <ThemeToggle className="mt-6" />
         </div>
         <div>
@@ -356,16 +321,6 @@ function Footer() {
         <div>
           <p className="text-sm font-bold">Booking</p>
           <ul className="mt-4 space-y-2.5 text-s-muted">
-            <li>
-              <a
-                href={BRAND.instagram.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-s-ink"
-              >
-                {BRAND.bookingMethod} on Instagram
-              </a>
-            </li>
             <li>
               <Link to="/book" className="hover:text-s-ink">
                 Book online

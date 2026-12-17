@@ -176,7 +176,10 @@ function AdminLayout() {
           )}
         >
           <Link to="/admin" aria-label={`${BRAND.productName} overview`} className="min-w-0">
-            <DetailingMark compact={collapsed} className={collapsed ? "h-7" : "h-8"} />
+            <DetailingMark
+              compact={collapsed}
+              className={collapsed ? "h-7 text-navy-foreground" : "h-8 text-navy-foreground"}
+            />
           </Link>
           {!collapsed && (
             <Button
@@ -211,7 +214,7 @@ function AdminLayout() {
           className="admin-workspace flex w-72 flex-col border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
         >
           <SheetTitle className="flex h-16 items-center border-b border-sidebar-border px-4 text-navy-foreground">
-            <DetailingMark />
+            <DetailingMark className="h-8" />
           </SheetTitle>
           <SideNav onNavigate={() => setMobile(false)} />
           {footer()}

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarPlus, Instagram, KeyRound, LayoutGrid, LogOut } from "lucide-react";
+import { ArrowRight, CalendarPlus, KeyRound, LayoutGrid, LogOut } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -105,30 +105,6 @@ function Account() {
                 </Link>
               </motion.li>
             ))}
-            {!staff && (
-              <motion.li
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease, delay: 0.31 }}
-              >
-                <a
-                  href={BRAND.instagram.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex h-full flex-col rounded-[28px] border border-s-line bg-s-card p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-s-brand"
-                >
-                  <Instagram className="size-6 text-s-brand" aria-hidden />
-                  <span className="mt-8 text-xl font-extrabold">Message us</span>
-                  <span className="mt-1.5 text-s-muted">
-                    Questions or changes to a booking: DM {BRAND.instagram.handle}.
-                  </span>
-                  <ArrowRight
-                    className="mt-6 size-5 transition-transform duration-500 group-hover:translate-x-1"
-                    aria-hidden
-                  />
-                </a>
-              </motion.li>
-            )}
           </ul>
 
           <div className="mt-12 flex flex-wrap gap-3 border-t border-s-line pt-8">

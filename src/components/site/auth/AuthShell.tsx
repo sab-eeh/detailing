@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, MotionConfig } from "motion/react";
 import { ArrowLeft, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { DetailingMark } from "@/components/admin/DetailingMark";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease, Img } from "../anim";
@@ -31,27 +32,17 @@ export function AuthShell({
             transition={{ duration: 2.4, ease }}
           >
             <Img
-              name="gallery-c63"
+              name="photo-ppf"
               priority
               sizes="(min-width: 1024px) 52vw, 100vw"
               alt=""
-              className="h-full w-full object-cover object-[50%_60%]"
+              className="h-full w-full object-cover object-[50%_45%]"
             />
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-[#070708] lg:bg-gradient-to-r lg:from-black/75 lg:via-black/40 lg:to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-[#0d1116] lg:bg-gradient-to-r lg:from-black/75 lg:via-black/40 lg:to-black/10" />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:p-8">
-            <Link
-              to="/"
-              aria-label={`${BRAND.productName} home`}
-              className="flex h-10 items-center rounded-xl bg-black/80 px-2 ring-1 ring-[#d4a72c]/40 backdrop-blur"
-            >
-              <img
-                src={BRAND.logo.wordmark}
-                alt=""
-                width={503}
-                height={160}
-                className="h-[86%] w-auto"
-              />
+            <Link to="/" aria-label={`${BRAND.productName} home`}>
+              <DetailingMark className="h-9 text-white" />
             </Link>
             <Link
               to="/"

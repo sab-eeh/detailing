@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Included, Protection } from "@/components/site/home/Extras";
 import { Hero } from "@/components/site/home/Hero";
 import {
   Benefits,
   Faq,
   FinalCta,
-  InstagramPosts,
-  Marquee,
   Process,
   Results,
   Services,
@@ -15,8 +14,8 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
 
-const title = `${BRAND.productName} — Auto Detailing in ${BRAND.location}`;
-const description = `${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing in ${BRAND.location}. ${BRAND.bookingMethod} on Instagram ${BRAND.instagram.handle} or book online.`;
+const title = `${BRAND.productName} — Auto Detailing`;
+const description = `${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing. Book online in minutes.`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
@@ -27,11 +26,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: BRAND.logo.og },
+      { property: "og:image", content: "/images/hero-bg.webp" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: BRAND.logo.og },
+      { name: "twitter:image", content: "/images/hero-bg.webp" },
     ],
-    links: [{ rel: "preload", as: "image", href: "/images/hero.webp" }],
   }),
   component: Home,
 });
@@ -40,12 +38,12 @@ function Home() {
   return (
     <SiteShell>
       <Hero />
-      <Marquee />
       <Statement />
       <Services />
+      <Included />
       <Process />
       <Results />
-      <InstagramPosts />
+      <Protection />
       <Benefits />
       <Faq />
       <FinalCta />

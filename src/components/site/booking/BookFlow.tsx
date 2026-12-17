@@ -42,7 +42,7 @@ import { ease, Img } from "../anim";
 const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
 const LAST = STEPS.length - 1;
 const MAX_VISIT_HOURS = 10;
-const DRAFT_KEY = "kadin-booking-draft";
+const DRAFT_KEY = "booking-draft";
 const SERVICE_IMAGES: Record<string, string> = {
   "full-detail": "gallery-c63",
   "ceramic-coating": "gallery-corvette",
@@ -174,7 +174,7 @@ function downloadIcs(opts: {
     "VERSION:2.0",
     `PRODID:-//${BRAND.productName}//Booking//EN`,
     "BEGIN:VEVENT",
-    `UID:${stamp(start)}-${Math.random().toString(36).slice(2)}@kadin`,
+    `UID:${stamp(start)}-${Math.random().toString(36).slice(2)}@demo-detailing`,
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,

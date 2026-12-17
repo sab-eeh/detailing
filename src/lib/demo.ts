@@ -97,7 +97,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         last_name: "Smith",
         email: `john.smith+${Date.now() % 10000}@example.com`,
         phone: "(210) 555-0142",
-        city: "San Antonio, TX",
+        city: "Your City",
       });
       return { ...ctx, customerId, serviceId: svc?.id };
     }
@@ -141,7 +141,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "sms",
         direction: "outbound",
         automated: true,
-        body: "Hi John, thanks for reaching out to Kadin Street Detail! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
+        body: "Hi John, thanks for reaching out to Demo Detailing! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
       });
       await act(
         ctx,
@@ -209,7 +209,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "email",
         direction: "outbound",
         automated: true,
-        body: "Your Kadin Street Detail quote is ready: Ceramic Coating for your 2024 BMW M4 — $1,200. Friday 10:00 AM is available.",
+        body: "Your Demo Detailing quote is ready: Ceramic Coating for your 2024 BMW M4 — $1,200. Friday 10:00 AM is available.",
       });
       return { ...ctx, quoteId };
     }
@@ -233,7 +233,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "sms",
         direction: "outbound",
         automated: true,
-        body: "You're confirmed for Friday at 10:00 AM for mobile detailing in San Antonio. See you then!",
+        body: "You're confirmed for Friday at 10:00 AM for mobile detailing. See you then!",
       });
       return { ...ctx, startsAt };
     }

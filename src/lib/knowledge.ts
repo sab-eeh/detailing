@@ -9,7 +9,6 @@ export const BUSINESS = {
   address: BRAND.location,
   phone: "",
   email: "",
-  instagram: BRAND.instagram.url,
   hours: [
     { day: "Monday – Friday", time: "8:00 AM – 6:00 PM" },
     { day: "Saturday", time: "9:00 AM – 4:00 PM" },
@@ -180,7 +179,7 @@ export const FAQ = [
   },
   {
     q: "How do I book?",
-    a: `${BRAND.bookingMethod} — send a DM to ${BRAND.instagram.handle} on Instagram, or pick a time online.`,
+    a: "Pick your vehicle, service and an open time online. It takes about two minutes.",
   },
   {
     q: "What is your cancellation policy?",

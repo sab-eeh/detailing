@@ -238,7 +238,7 @@ function CalendarPage() {
           </div>
         </div>
       )}
-      <p className="text-xs text-slate">Times shown in Central Time (San Antonio, TX).</p>
+      <p className="text-xs text-slate">Times shown in Central Time.</p>
       <AppointmentSheet appt={current} onClose={() => setSel(null)} />
     </div>
   );

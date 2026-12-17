@@ -9,7 +9,7 @@ import {
 const now = new Date("2026-10-12T12:00:00.000Z");
 
 describe("public booking validation", () => {
-  it("converts business-local times correctly in San Antonio (Central) time", () => {
+  it("converts business-local times correctly in US Central time", () => {
     expect(businessLocalToIso("2026-10-13", "8:00 AM")).toBe("2026-10-13T13:00:00.000Z");
     expect(businessLocalToIso("2026-11-03", "8:00 AM")).toBe("2026-11-03T14:00:00.000Z");
     expect(bookingDayBounds("2026-10-13")).toEqual({

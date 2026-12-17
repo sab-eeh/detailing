@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
@@ -250,47 +250,47 @@
 
 /* Scoped owner workspace: the public website retains its own editorial style. */
 .admin-workspace {
-  /* Owner workspace in the brand palette: graphite ink, black sidebar, metallic gold actions. */
+  /* Owner workspace: clearcoat grey canvas, graphite sidebar, polisher-blue actions. */
   --radius: 0.75rem;
-  --background: #f5f5f3;
-  --foreground: #16171a;
+  --background: #eef1f4;
+  --foreground: #13171c;
   --surface: #ffffff;
   --card: #ffffff;
-  --navy: #16171a;
-  --navy-deep: #0c0c0e;
-  --navy-foreground: #f4f4f5;
-  --navy-muted: #9a9ca3;
-  --slate: #5d616a;
-  --mist: #d4d4d8;
-  --sky: #d9a92b;
+  --navy: #13171c;
+  --navy-deep: #0d1116;
+  --navy-foreground: #f1f4f8;
+  --navy-muted: #8d97a3;
+  --slate: #5b6672;
+  --mist: #cfd6dd;
+  --sky: #3b6cf0;
   --muted-foreground: var(--slate);
-  --muted: #f0f0ee;
-  --border: #e7e7e4;
-  --input: #dcdcd8;
-  --primary: #8a6400;
+  --muted: #eef1f4;
+  --border: #e1e6eb;
+  --input: #d5dce3;
+  --primary: #1f4ed6;
   --primary-foreground: #ffffff;
-  --ring: #b8860b;
-  --accent: #fbf3dc;
-  --accent-foreground: #6b4e00;
-  --secondary: #f0f0ee;
-  --secondary-foreground: #16171a;
-  --info-soft: #f1f1ef;
+  --ring: #1f4ed6;
+  --accent: #e8eefc;
+  --accent-foreground: #163aa3;
+  --secondary: #eef1f4;
+  --secondary-foreground: #13171c;
+  --info-soft: #eef2f8;
   --success: #12805c;
   --warning: #b7791f;
   --destructive: #d23f31;
-  --chart-1: #c8971a;
-  --chart-2: #52525b;
-  --chart-3: #16171a;
-  --chart-4: #d4d4d8;
-  --chart-5: #a1a1aa;
-  --sidebar: #0c0c0e;
-  --sidebar-foreground: #b4b6bc;
-  --sidebar-primary: #f2c230;
-  --sidebar-primary-foreground: #0c0c0e;
-  --sidebar-accent: #1c1c20;
+  --chart-1: #1f4ed6;
+  --chart-2: #5b6672;
+  --chart-3: #13171c;
+  --chart-4: #cfd6dd;
+  --chart-5: #8fb0ff;
+  --sidebar: #13171c;
+  --sidebar-foreground: #aeb7c2;
+  --sidebar-primary: #7fa6ff;
+  --sidebar-primary-foreground: #0d1116;
+  --sidebar-accent: #1e242c;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #26262b;
-  --sidebar-ring: #f2c230;
+  --sidebar-border: #252c35;
+  --sidebar-ring: #7fa6ff;
 }
 .admin-workspace :is(h1, h2, h3, p, span, th, label, a) {
   letter-spacing: 0;
@@ -350,16 +350,16 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root {
-  --s-bg: #f3f4f6;
+  --s-bg: #f3f3f1;
   --s-card: #ffffff;
-  --s-card-2: #f7f7f8;
-  --s-ink: #0b0c0e;
-  --s-muted: #5d636d;
-  --s-line: rgb(15 17 20 / 0.09);
-  /* Kadin Street Detail: deep metallic gold (AA on light surfaces) */
-  --s-brand: #8a6400;
+  --s-card-2: #e9e9e6;
+  --s-ink: #141414;
+  --s-muted: #5e5e5a;
+  --s-line: rgb(20 20 20 / 0.1);
+  /* Brand: neutral studio surfaces; the logo blue is the one accent (eyebrows, icons, focus). */
+  --s-brand: #1f4ed6;
   --s-on-brand: #ffffff;
-  --s-solid: #0b0c0e;
+  --s-solid: #141414;
   --s-on-solid: #ffffff;
   --s-glass: rgb(255 255 255 / 0.62);
   --s-glass-edge: rgb(255 255 255 / 0.75);
@@ -368,18 +368,18 @@
 }
 :root[data-theme="dark"],
 .theme-dark {
-  --s-bg: #070708;
-  --s-card: #121214;
-  --s-card-2: #1a1a1d;
-  --s-ink: #f2f4f7;
-  --s-muted: #a7abb2;
-  --s-line: rgb(255 255 255 / 0.09);
-  /* Kadin Street Detail: metallic gold on black */
-  --s-brand: #f2c230;
-  --s-on-brand: #0a0a0a;
-  --s-solid: #f2f4f7;
-  --s-on-solid: #070708;
-  --s-glass: rgb(18 18 20 / 0.6);
+  --s-bg: #0e0e0f;
+  --s-card: #18181a;
+  --s-card-2: #141415;
+  --s-ink: #f1f0ec;
+  --s-muted: #9d9c97;
+  --s-line: rgb(241 240 236 / 0.1);
+  /* Brand: charcoal surfaces with a lighter logo blue for contrast on dark. */
+  --s-brand: #7fa6ff;
+  --s-on-brand: #0e0e0f;
+  --s-solid: #f1f0ec;
+  --s-on-solid: #0e0e0f;
+  --s-glass: rgb(24 24 26 / 0.66);
   --s-glass-edge: rgb(255 255 255 / 0.12);
   --s-glass-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
   --s-glass-hi: rgb(255 255 255 / 0.14);
@@ -420,10 +420,20 @@ html:has(.site) {
 .site section[id] {
   scroll-margin-top: 88px;
 }
+/* Headings: one clean sans, semibold, tracking tightens as size grows. */
 .site h1,
-.site h2,
+.site h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
 .site h3 {
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+/* Weight ceiling for the public site: 600. */
+.site :is(.font-bold, .font-extrabold, .font-black) {
+  font-weight: 600;
 }
 
 /* Glass: frost + translucency + lit edge + depth. */
@@ -462,18 +472,10 @@ html:has(.site) {
   .s-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    gap: 0.5rem;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--s-brand);
-  }
-  .s-eyebrow::before {
-    content: "";
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
   }
   .s-btn {
     display: inline-flex;
