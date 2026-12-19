@@ -141,8 +141,8 @@ function Nav() {
   return (
     <motion.header
       className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
-      initial={{ y: -110, opacity: 0 }}
-      animate={{ y: hidden && !open ? -110 : 0, opacity: 1 }}
+      initial={false}
+      animate={{ y: hidden && !open ? -110 : 0 }}
       transition={{ duration: 0.7, ease }}
       onFocusCapture={() => setHidden(false)}
     >
@@ -155,15 +155,8 @@ function Nav() {
       >
         <Logo />
         <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
-          {NAV.map((n, i) => (
-            <motion.li
-              key={n.hash}
-              className="relative"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease, delay: 0.35 + i * 0.07 }}
-              onMouseEnter={() => setHovered(n.hash)}
-            >
+          {NAV.map((n) => (
+            <li key={n.hash} className="relative" onMouseEnter={() => setHovered(n.hash)}>
               {hovered === n.hash && (
                 <motion.span
                   layoutId="nav-hover"
@@ -192,15 +185,10 @@ function Nav() {
                   aria-hidden
                 />
               )}
-            </motion.li>
+            </li>
           ))}
         </ul>
-        <motion.div
-          className="flex items-center gap-2"
-          initial={{ opacity: 0, x: 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, ease, delay: 0.55 }}
-        >
+        <div className="flex items-center gap-2">
           <ThemeToggle className="hidden sm:inline-flex" />
           <Link
             to={account.to}
@@ -233,7 +221,7 @@ function Nav() {
             </AnimatePresence>
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
           </button>
-        </motion.div>
+        </div>
       </nav>
       <AnimatePresence>
         {open && (

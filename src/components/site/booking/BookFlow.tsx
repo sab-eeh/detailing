@@ -660,7 +660,13 @@ export function BookFlow({
           className="s-btn s-btn-brand s-btn-shine"
         >
           {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-          {busy ? "Sending…" : "Send request"}
+          {busy ? (
+            "Sending…"
+          ) : (
+            <>
+              Send<span className="max-[399px]:hidden"> request</span>
+            </>
+          )}
           {!busy && <ArrowRight aria-hidden />}
         </button>
       )}
@@ -668,7 +674,7 @@ export function BookFlow({
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section className="min-w-0 overflow-hidden rounded-[28px] border border-s-line bg-s-card sm:rounded-[32px]">
         {/* Progress: compact bar on phones, labelled steps from tablet up */}
         <div className="border-b border-s-line bg-s-card-2 px-5 py-4 sm:hidden">
@@ -830,7 +836,7 @@ export function BookFlow({
                         <label
                           key={s.slug}
                           className={cn(
-                            "flex cursor-pointer items-center gap-3 rounded-3xl border p-2.5 pr-4 transition-colors duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand sm:gap-4 sm:p-3 sm:pr-5",
+                            "flex cursor-pointer items-start gap-3 rounded-3xl border p-3 transition-colors duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand sm:items-center sm:gap-4 sm:pr-5",
                             on ? "border-s-brand bg-s-card-2" : "border-s-line hover:bg-s-card-2",
                           )}
                         >
@@ -863,7 +869,12 @@ export function BookFlow({
                             )}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block font-extrabold leading-tight">{s.name}</span>
+                            <span className="flex items-start justify-between gap-3">
+                              <span className="font-extrabold leading-tight">{s.name}</span>
+                              <span className="shrink-0 font-extrabold tabular-nums sm:hidden">
+                                {money(sizedPrice(s.priceFrom, size))}
+                              </span>
+                            </span>
                             <span className="mt-1 line-clamp-2 block text-sm text-s-muted">
                               {s.short}
                             </span>
@@ -871,7 +882,7 @@ export function BookFlow({
                               <Clock className="size-3.5" aria-hidden /> {hours(s.durationHours)}
                             </span>
                           </span>
-                          <span className="shrink-0 text-right">
+                          <span className="hidden shrink-0 text-right sm:block">
                             <span className="block font-extrabold tabular-nums">
                               {money(sizedPrice(s.priceFrom, size))}
                             </span>
@@ -1163,7 +1174,7 @@ export function BookFlow({
       <div
         className={cn(
           embedded ? "sticky" : "fixed inset-x-0",
-          "bottom-0 z-40 bg-gradient-to-t from-s-bg via-s-bg/85 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 lg:hidden",
+          "bottom-0 z-40 min-w-0 bg-gradient-to-t from-s-bg via-s-bg/85 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 lg:hidden",
         )}
       >
         <div className="glass mx-auto max-w-2xl overflow-hidden rounded-[26px]">
@@ -1179,12 +1190,14 @@ export function BookFlow({
               >
                 <div className="max-h-[45vh] overflow-y-auto border-b border-s-line px-5 pb-4 pt-5">
                   {f.size && (
-                    <p className="mb-3 flex items-center gap-2 text-sm text-s-muted">
-                      <Car className="size-4" aria-hidden /> {vehicleSize(f.size).name}
+                    <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-s-muted">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Car className="size-4" aria-hidden /> {vehicleSize(f.size).name}
+                      </span>
                       {when && (
-                        <>
-                          <CalendarDays className="ml-2 size-4" aria-hidden /> {when}
-                        </>
+                        <span className="inline-flex items-center gap-1.5">
+                          <CalendarDays className="size-4 shrink-0" aria-hidden /> {when}
+                        </span>
                       )}
                     </p>
                   )}
@@ -1196,7 +1209,7 @@ export function BookFlow({
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="flex items-center gap-3 p-2.5 pl-4">
+          <div className="flex items-center gap-2 p-2.5 pl-4 sm:gap-3">
             <button
               type="button"
               onClick={() => setCartOpen((o) => !o)}
@@ -1215,8 +1228,11 @@ export function BookFlow({
                 </motion.span>
                 <span className="block truncate text-xs text-s-muted">
                   {f.services.length
-                    ? `${f.services.length + f.addons.length} item${f.services.length + f.addons.length > 1 ? "s" : ""} · ${hours(cart.durationHours)}`
+                    ? `${f.services.length + f.addons.length} item${f.services.length + f.addons.length > 1 ? "s" : ""}`
                     : "Estimated total"}
+                  {f.services.length > 0 && (
+                    <span className="max-[399px]:hidden"> · {hours(cart.durationHours)}</span>
+                  )}
                 </span>
               </span>
               <ChevronUp

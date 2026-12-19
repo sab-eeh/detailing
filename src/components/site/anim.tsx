@@ -26,17 +26,26 @@ export function TextReveal({
   return (
     <Tag ref={ref} className={className} aria-label={text.replace(/\*/g, "")}>
       {words.map((w, i) => {
-        const serif = w.startsWith("*");
         return (
           <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.1em] align-top">
-            <motion.span
-              className={serif ? "inline-block" : "inline-block"}
-              initial={{ y: "110%" }}
-              animate={{ y: shown ? "0%" : "110%" }}
-              transition={{ duration: 0.9, ease, delay: delay + i * 0.06 }}
-            >
-              {w.replace(/\*/g, "")}
-            </motion.span>
+            {onMount ? (
+              // CSS so the headline animates on first paint, before hydration.
+              <span
+                className="inline-block animate-word-in"
+                style={{ animationDelay: `${delay + i * 0.05}s` }}
+              >
+                {w.replace(/\*/g, "")}
+              </span>
+            ) : (
+              <motion.span
+                className="inline-block"
+                initial={{ y: "110%" }}
+                animate={{ y: shown ? "0%" : "110%" }}
+                transition={{ duration: 0.9, ease, delay: delay + i * 0.06 }}
+              >
+                {w.replace(/\*/g, "")}
+              </motion.span>
+            )}
             {i < words.length - 1 ? " " : null}
           </span>
         );

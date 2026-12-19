@@ -238,6 +238,31 @@
 @utility animate-flow {
   animation: flow 0.8s linear infinite;
 }
+/* Hero entrance runs in CSS so it starts on first paint, not after JS hydrates. */
+@keyframes word-in {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@utility animate-word-in {
+  animation: word-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lights-on {
+  from {
+    transform: scale(1.12);
+    filter: brightness(0.35) saturate(0.6);
+  }
+  to {
+    transform: scale(1.02);
+    filter: brightness(1) saturate(1.08);
+  }
+}
+@utility animate-lights-on {
+  animation: lights-on 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
