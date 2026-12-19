@@ -1229,7 +1229,7 @@ export function BookFlow({
                 <span className="block truncate text-xs text-s-muted">
                   {f.services.length
                     ? `${f.services.length + f.addons.length} item${f.services.length + f.addons.length > 1 ? "s" : ""}`
-                    : "Estimated total"}
+                    : "Est. total"}
                   {f.services.length > 0 && (
                     <span className="max-[399px]:hidden"> · {hours(cart.durationHours)}</span>
                   )}
