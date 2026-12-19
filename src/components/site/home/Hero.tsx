@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { ArrowRight, Check } from "lucide-react";
-import { useRef } from "react";
-import { ease, Img, TextReveal } from "../anim";
+import { useEffect, useRef } from "react";
+import { ease, TextReveal } from "../anim";
 
 const POINTS = ["Paint-safe products", "Every panel inspected under light", "No payment to book"];
 
@@ -19,7 +19,11 @@ const reveal = (delay: number) => ({
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) video.current?.pause();
+  }, [reduce]);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   // Scroll depth: the car eases closer while the copy lifts away.
   const zoom = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.12]);
@@ -39,11 +43,17 @@ export function Hero() {
             animate={{ scale: 1.02, filter: "brightness(1) saturate(1.08)" }}
             transition={{ duration: 2.2, ease }}
           >
-            <Img
-              name="hero-bg"
-              priority
-              alt=""
+            {/* Poster is the old still, so first paint and reduced-motion users see a photo. */}
+            <video
+              ref={video}
               className="h-full w-full object-cover object-center"
+              src="/videos/hero.mp4"
+              poster="/images/hero-bg.webp"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
             />
           </motion.div>
         </motion.div>
@@ -100,7 +110,8 @@ export function Hero() {
 
           <motion.div {...reveal(1.35)} className="mt-10 flex flex-wrap justify-center gap-3">
             <Link
-              to="/book"
+              to="/"
+              hash="booking"
               className="s-btn bg-white px-7 text-[#111] shadow-[0_10px_40px_rgb(255_255_255/0.18)] hover:bg-white/90"
             >
               Book a detail <ArrowRight aria-hidden />

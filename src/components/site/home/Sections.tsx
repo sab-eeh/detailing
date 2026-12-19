@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -22,7 +22,8 @@ import { BRAND } from "@/lib/brand";
 import { useServiceCatalog } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { FAQ } from "@/lib/knowledge";
-import { FadeUp, Img, ScrollWords, TextReveal } from "../anim";
+import { cn } from "@/lib/utils";
+import { ease, FadeUp, Img, ScrollWords, TextReveal } from "../anim";
 
 /** Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
 const SERVICE_IMAGES: [RegExp, string][] = [
@@ -72,7 +73,7 @@ function SectionHead({
 
 export function Statement() {
   return (
-    <section aria-label="Our approach" className="px-5 py-24 sm:px-8 sm:py-36">
+    <section aria-label="Our approach" className="px-5 py-16 sm:px-8 sm:py-24 lg:py-36">
       <div className="mx-auto max-w-5xl">
         <ScrollWords
           className="text-[clamp(1.6rem,3.2vw,2.6rem)] font-medium leading-[1.25] tracking-[-0.02em]"
@@ -83,8 +84,12 @@ export function Statement() {
   );
 }
 
+/** Service selector: pick from the numbered list, the preview card swaps in place. Fits one screen. */
 export function Services() {
   const catalog = useServiceCatalog().slice(0, 6);
+  const [active, setActive] = useState(0);
+  const s = catalog[Math.min(active, catalog.length - 1)];
+  if (!s) return null;
   return (
     <section id="services" aria-labelledby="services-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
       <div className="mx-auto max-w-6xl">
@@ -94,44 +99,136 @@ export function Services() {
           title="Services priced for your vehicle."
           intro="Starting prices shown for a sedan. Your total adjusts to vehicle size when you book."
         />
-        <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {catalog.map((s, i) => (
-            <FadeUp
-              as="li"
-              key={s.slug}
-              delay={(i % 3) * 0.08}
-              className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-s-line bg-s-card transition-shadow duration-500 hover:shadow-2xl"
+        <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-10">
+          {/* Preview card: image crossfades, details slide in. */}
+          <FadeUp className="lg:order-2">
+            <div
+              id="service-preview"
+              aria-live="polite"
+              className="relative aspect-[4/5] overflow-hidden min-[480px]:aspect-[4/3] sm:aspect-[16/10] rounded-[28px] bg-black text-white shadow-[0_40px_90px_-40px_rgb(0_0_0/0.55)] lg:aspect-[4/5]"
             >
-              <div className="aspect-[4/3] overflow-hidden">
-                <Img
-                  name={serviceImage(s.slug)}
-                  alt=""
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex flex-1 flex-col p-6">
-                <h3 className="text-xl font-extrabold">{s.name}</h3>
-                <p className="mt-2 flex-1 text-s-muted">{s.short}</p>
-                <div className="mt-6 flex items-center justify-between border-t border-s-line pt-5">
-                  <p className="text-sm text-s-muted">
-                    From{" "}
-                    <span className="text-lg font-extrabold text-s-ink">{money(s.priceFrom)}</span>{" "}
-                    · ~{s.durationHours}h
-                  </p>
-                  <Link
-                    to="/book"
-                    search={{ service: s.slug }}
-                    className="grid size-11 place-items-center rounded-full bg-s-solid text-s-on-solid transition-transform duration-300 group-hover:rotate-45"
-                    aria-label={`Book ${s.name}`}
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={s.slug}
+                  className="absolute inset-0"
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.8, ease }}
+                >
+                  <Img
+                    name={serviceImage(s.slug)}
+                    alt=""
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="h-full w-full object-cover"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <span className="glass absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-sm font-bold text-s-ink">
+                ~{s.durationHours}h in the studio
+              </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={s.slug}
+                  className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-7"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.45, ease }}
+                >
+                  <h3 className="text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold leading-tight">
+                    {s.name}
+                  </h3>
+                  <p className="mt-2 max-w-md text-white/80 max-sm:line-clamp-2">{s.short}</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <Link
+                      to="/book"
+                      search={{ service: s.slug }}
+                      className="s-btn bg-white px-6 text-[#111] hover:bg-white/90"
+                    >
+                      <span className="sm:hidden">Book now</span>
+                      <span className="max-sm:hidden">Book {s.name}</span>
+                      <ArrowRight aria-hidden />
+                    </Link>
+                    <p className="text-sm text-white/75">
+                      From{" "}
+                      <span className="text-xl font-extrabold text-white">
+                        {money(s.priceFrom)}
+                      </span>
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </FadeUp>
+
+          {/* Numbered list: hover, focus or tap selects. */}
+          <ul className="flex flex-col lg:order-1 lg:justify-center">
+            {catalog.map((c, i) => {
+              const on = c.slug === s.slug;
+              return (
+                <FadeUp as="li" key={c.slug} delay={i * 0.06}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-controls="service-preview"
+                    onClick={() => {
+                      setActive(i);
+                      // Phones/tablets: preview sits above the list, so bring it back into view.
+                      if (!window.matchMedia("(min-width: 1024px)").matches)
+                        document
+                          .getElementById("service-preview")
+                          ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }}
+                    onMouseEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
+                    className={cn(
+                      "group relative flex w-full items-center gap-4 border-b border-s-line px-4 py-4 text-left transition-colors sm:gap-6 sm:py-5",
+                      on ? "text-s-ink" : "text-s-muted hover:text-s-ink",
+                    )}
                   >
-                    <ArrowUpRight className="size-5" aria-hidden />
-                  </Link>
-                </div>
-              </div>
+                    {on && (
+                      <motion.span
+                        layoutId="service-active"
+                        className="absolute inset-0 -z-10 rounded-2xl bg-s-card shadow-lg"
+                        transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                        aria-hidden
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        "w-7 text-sm font-bold tabular-nums transition-colors",
+                        on ? "text-s-brand" : "",
+                      )}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0 flex-1 text-[clamp(1.05rem,2vw,1.5rem)] font-extrabold leading-snug tracking-[-0.02em]">
+                      {c.name}
+                    </span>
+                    <span className="text-sm font-semibold tabular-nums">{money(c.priceFrom)}</span>
+                    <ArrowUpRight
+                      className={cn(
+                        "size-5 transition-transform duration-300",
+                        on ? "rotate-45 text-s-brand" : "opacity-40",
+                      )}
+                      aria-hidden
+                    />
+                  </button>
+                </FadeUp>
+              );
+            })}
+            <FadeUp delay={0.4}>
+              <Link
+                to="/services"
+                className="mt-6 inline-flex items-center gap-2 px-4 text-sm font-bold text-s-brand hover:underline"
+              >
+                View all services <ArrowRight className="size-4" aria-hidden />
+              </Link>
             </FadeUp>
-          ))}
-        </ul>
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -231,18 +328,28 @@ const RESULTS = [
   { img: "gallery-modely", label: "Full detail" },
 ];
 
-/** Pinned section: vertical scroll drives the gallery sideways. */
+/** Large screens: vertical scroll drives the gallery sideways. Touch and reduced motion: native swipe. */
 export function Results() {
   const ref = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const [pinned, setPinned] = useState(false);
   const [distance, setDistance] = useState(0);
   useEffect(() => {
-    const measure = () =>
-      setDistance(Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth));
+    const mql = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
+    const measure = () => {
+      const on = mql.matches && !reduce;
+      setPinned(on);
+      setDistance(on ? Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth) : 0);
+    };
     measure();
+    mql.addEventListener("change", measure);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
+    return () => {
+      mql.removeEventListener("change", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [reduce]);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
 
@@ -251,10 +358,14 @@ export function Results() {
       ref={ref}
       id="results"
       aria-labelledby="results-title"
-      style={{ height: `calc(100vh + ${distance}px)` }}
-      className="relative"
+      style={pinned ? { height: `calc(100svh + ${distance}px)` } : undefined}
+      className={cn("relative", !pinned && "py-24 sm:py-32")}
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden py-24">
+      <div
+        className={cn(
+          pinned && "sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden py-24",
+        )}
+      >
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
           <SectionHead
             id="results-title"
@@ -264,18 +375,23 @@ export function Results() {
         </div>
         <motion.div
           ref={track}
-          style={{ x }}
-          className="mt-10 flex w-max gap-4 px-5 sm:gap-6 sm:px-8 lg:px-[max(2rem,calc((100vw-72rem)/2))]"
+          style={pinned ? { x } : undefined}
+          className={cn(
+            "mt-10 flex gap-4 px-5 sm:gap-6 sm:px-8 lg:px-[max(2rem,calc((100vw-72rem)/2))]",
+            pinned
+              ? "w-max"
+              : "snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] sm:scroll-px-8 [&::-webkit-scrollbar]:hidden",
+          )}
         >
           {RESULTS.map((r) => (
             <figure
               key={r.img}
-              className="group relative aspect-[4/5] w-[76vw] shrink-0 overflow-hidden rounded-[22px] sm:h-[min(56vh,540px)] sm:w-auto"
+              className="group relative aspect-[4/5] w-[76vw] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[44vw] lg:h-[min(56svh,540px)] lg:w-auto"
             >
               <Img
                 name={r.img}
                 alt={`${r.label} example`}
-                sizes="(min-width: 640px) 34vw, 76vw"
+                sizes="(min-width: 1024px) 34vw, (min-width: 640px) 44vw, 76vw"
                 className="h-full w-full object-cover"
               />
               <figcaption className="glass absolute bottom-4 left-4 rounded-full px-4 py-2 text-sm font-bold">
@@ -372,11 +488,11 @@ export function Faq() {
           <Accordion
             type="single"
             collapsible
-            className="rounded-[20px] border border-s-line bg-s-card px-6 sm:px-8"
+            className="rounded-[20px] border border-s-line bg-s-card px-5 sm:px-8"
           >
             {FAQ.map((f, i) => (
               <AccordionItem key={f.q} value={`q${i}`} className="border-s-line last:border-b-0">
-                <AccordionTrigger className="py-6 text-left text-lg font-bold hover:no-underline">
+                <AccordionTrigger className="gap-3 py-5 text-left text-base font-bold hover:no-underline sm:py-6 sm:text-lg">
                   {f.q}
                 </AccordionTrigger>
                 <AccordionContent className="pb-6 text-base text-s-muted">{f.a}</AccordionContent>

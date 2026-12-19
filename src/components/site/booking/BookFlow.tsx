@@ -39,10 +39,13 @@ import { createBooking, getAvailability } from "@/lib/public.functions";
 import { cn } from "@/lib/utils";
 import { ease, Img } from "../anim";
 
-const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
-const LAST = STEPS.length - 1;
-const MAX_VISIT_HOURS = 10;
-const DRAFT_KEY = "booking-draft";
+const VEHICLE_IMAGES: Record<VehicleSizeId, string> = {
+  coupe: "car-coupe",
+  sedan: "car-sedan",
+  suv: "car-suv",
+  "suv-xl": "car-suv-xl",
+  truck: "car-truck",
+};
 const SERVICE_IMAGES: Record<string, string> = {
   "full-detail": "gallery-c63",
   "ceramic-coating": "gallery-corvette",
@@ -52,13 +55,11 @@ const SERVICE_IMAGES: Record<string, string> = {
   "maintenance-detail": "photo-foam-wash",
   "fleet-detailing": "gallery-modely",
 };
-const VEHICLE_IMAGES: Record<VehicleSizeId, string> = {
-  coupe: "hero",
-  sedan: "gallery-c63",
-  suv: "gallery-modely",
-  "suv-xl": "vehicle-suv-xl",
-  truck: "vehicle-truck",
-};
+
+const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
+const LAST = STEPS.length - 1;
+const MAX_VISIT_HOURS = 10;
+const DRAFT_KEY = "booking-draft";
 
 type Form = {
   size: VehicleSizeId | null;
@@ -242,7 +243,14 @@ function ErrorNote({ children }: { children?: string }) {
   );
 }
 
-export function BookFlow({ initialService }: { initialService?: string }) {
+export function BookFlow({
+  initialService,
+  embedded = false,
+}: {
+  initialService?: string;
+  /** Inside another page: the phone action bar sticks to this section, not the whole viewport. */
+  embedded?: boolean;
+}) {
   const catalog = useServiceCatalog();
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -482,7 +490,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.4, ease }}
-            className="relative mt-5 aspect-[16/9] overflow-hidden rounded-3xl"
+            className="relative mt-5 aspect-[16/9] overflow-hidden rounded-3xl bg-[#eef0f4]"
           >
             <Img
               name={VEHICLE_IMAGES[f.size]}
@@ -566,20 +574,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
         transition={{ duration: 0.7, ease }}
         className="mx-auto max-w-2xl overflow-hidden rounded-[32px] border border-s-line bg-s-card"
       >
-        <div className="relative h-40 overflow-hidden sm:h-56">
-          <Img
-            name={VEHICLE_IMAGES[s.size ?? "sedan"]}
-            alt=""
-            sizes="(min-width: 672px) 672px, 100vw"
-            priority
-            className="size-full object-cover"
-          />
-          <span
-            className="absolute inset-0 bg-gradient-to-b from-transparent to-s-card"
-            aria-hidden
-          />
-        </div>
-        <div className="-mt-16 relative p-8 pt-0 text-center sm:-mt-20 sm:p-12 sm:pt-0">
+        <div className="relative bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgb(31_78_214/0.16),transparent_70%)] p-8 text-center sm:p-12">
           <motion.div
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -760,7 +755,7 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                   <div
                     role="radiogroup"
                     aria-label="Vehicle type"
-                    className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-6 xl:grid-cols-5"
                   >
                     {VEHICLE_SIZES.map((v, i) => (
                       <label
@@ -768,8 +763,11 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                         className={cn(
                           "group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border bg-s-card text-left transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:shadow-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
                           f.size === v.id ? "border-s-brand ring-2 ring-s-brand" : "border-s-line",
+                          "sm:col-span-2 xl:col-span-1",
+                          // Tablet: 3 + 2 rows, second row centred.
+                          i === 3 && "sm:col-start-2 xl:col-start-auto",
                           // Odd card out fills the last row of the 2-column phone grid.
-                          i === VEHICLE_SIZES.length - 1 && "col-span-2 sm:col-span-1",
+                          i === VEHICLE_SIZES.length - 1 && "col-span-2 xl:col-span-1",
                         )}
                       >
                         <input
@@ -794,22 +792,18 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                         </AnimatePresence>
                         <span
                           className={cn(
-                            "relative block aspect-[4/3] overflow-hidden bg-s-card-2",
-                            i === VEHICLE_SIZES.length - 1 && "aspect-[2/1] sm:aspect-[4/3]",
+                            "relative block aspect-[4/5] overflow-hidden bg-[#eef0f4]",
+                            i === VEHICLE_SIZES.length - 1 && "aspect-[16/9] sm:aspect-[4/5]",
                           )}
                         >
                           <Img
                             name={VEHICLE_IMAGES[v.id]}
                             alt=""
-                            sizes="(min-width: 1280px) 220px, (min-width: 640px) 33vw, 50vw"
-                            className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          />
-                          <span
+                            sizes="(min-width: 1280px) 240px, (min-width: 640px) 33vw, 50vw"
                             className={cn(
-                              "absolute inset-0 bg-black/0 transition-colors duration-300",
-                              f.size && f.size !== v.id && "bg-black/35",
+                              "size-full object-cover transition-[transform,opacity] duration-700 group-hover:scale-105",
+                              f.size && f.size !== v.id && "opacity-50",
                             )}
-                            aria-hidden
                           />
                         </span>
                         <span className="block px-4 pb-4 pt-3.5">
@@ -852,12 +846,22 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                               }))
                             }
                           />
-                          <Img
-                            name={SERVICE_IMAGES[s.slug] ?? "photo-splash"}
-                            alt=""
-                            sizes="96px"
-                            className="size-16 shrink-0 rounded-2xl object-cover sm:size-24"
-                          />
+                          <span
+                            className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-s-card-2 sm:size-20"
+                            aria-hidden
+                          >
+                            <Img
+                              name={SERVICE_IMAGES[s.slug] ?? "gallery-c63"}
+                              alt=""
+                              sizes="80px"
+                              className="size-full object-cover"
+                            />
+                            {on && (
+                              <span className="absolute inset-0 grid place-items-center bg-s-brand/55">
+                                <Check className="size-6 text-white" />
+                              </span>
+                            )}
+                          </span>
                           <span className="min-w-0 flex-1">
                             <span className="block font-extrabold leading-tight">{s.name}</span>
                             <span className="mt-1 line-clamp-2 block text-sm text-s-muted">
@@ -1090,20 +1094,6 @@ export function BookFlow({ initialService }: { initialService?: string }) {
                   title="Review and send"
                   text="Check the details below. Nothing is charged online."
                 >
-                  <div className="relative mb-4 aspect-[21/9] overflow-hidden rounded-3xl">
-                    <Img
-                      name={VEHICLE_IMAGES[size]}
-                      alt=""
-                      sizes="(min-width: 1024px) 640px, 100vw"
-                      className="size-full object-cover"
-                    />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-5 pb-4 pt-12 text-white">
-                      <span className="block text-lg font-extrabold leading-tight">
-                        {`${f.year} ${f.make} ${f.model}`.trim()}
-                      </span>
-                      <span className="text-sm text-white/75">{vehicleSize(size).name}</span>
-                    </span>
-                  </div>
                   <dl className="divide-y divide-s-line rounded-3xl border border-s-line">
                     {[
                       {
@@ -1170,7 +1160,12 @@ export function BookFlow({ initialService }: { initialService?: string }) {
       {summary}
 
       {/* Phone/tablet action bar: total always visible, tap to see what's in the booking. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-s-bg via-s-bg/85 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 lg:hidden">
+      <div
+        className={cn(
+          embedded ? "sticky" : "fixed inset-x-0",
+          "bottom-0 z-40 bg-gradient-to-t from-s-bg via-s-bg/85 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8 lg:hidden",
+        )}
+      >
         <div className="glass mx-auto max-w-2xl overflow-hidden rounded-[26px]">
           <AnimatePresence initial={false}>
             {cartOpen && (

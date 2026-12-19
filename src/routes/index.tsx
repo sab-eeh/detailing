@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Included, Protection } from "@/components/site/home/Extras";
 import { Hero } from "@/components/site/home/Hero";
+import { BookSection, Reels } from "@/components/site/home/Media";
 import {
   Benefits,
   Faq,
@@ -38,10 +39,12 @@ function Home() {
   return (
     <SiteShell>
       <Hero />
+      <BookSection />
       <Statement />
       <Services />
       <Included />
       <Process />
+      <Reels />
       <Results />
       <Protection />
       <Benefits />

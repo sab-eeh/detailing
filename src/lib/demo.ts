@@ -141,7 +141,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "sms",
         direction: "outbound",
         automated: true,
-        body: "Hi John, thanks for reaching out to Demo Detailing! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
+        body: "Hi John, thanks for reaching out to Detailing! We received your Ceramic Coating request for your 2024 BMW M4. Is the paint new, or are there any swirls or chips we should know about?",
       });
       await act(
         ctx,
@@ -209,7 +209,7 @@ export async function runDemoStep(key: string, ctx: Ctx): Promise<Ctx> {
         channel: "email",
         direction: "outbound",
         automated: true,
-        body: "Your Demo Detailing quote is ready: Ceramic Coating for your 2024 BMW M4 — $1,200. Friday 10:00 AM is available.",
+        body: "Your Detailing quote is ready: Ceramic Coating for your 2024 BMW M4 — $1,200. Friday 10:00 AM is available.",
       });
       return { ...ctx, quoteId };
     }
