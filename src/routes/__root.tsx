@@ -102,11 +102,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const THEME_SCRIPT = `try{var t=localStorage.getItem("site-theme");if(t!=="light")document.documentElement.dataset.theme="dark"}catch(e){}`;
+const THEME_SCRIPT = `try{if(localStorage.getItem("site-theme")==="light")delete document.documentElement.dataset.theme}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         {/* Apply the saved site theme before first paint to avoid a flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

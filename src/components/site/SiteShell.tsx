@@ -28,7 +28,7 @@ const THEMES = [
 type ThemeId = (typeof THEMES)[number]["id"];
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<ThemeId>("light");
+  const [theme, setTheme] = useState<ThemeId>("dark");
   useEffect(() => {
     setTheme((document.documentElement.dataset.theme as ThemeId | undefined) ?? "light");
   }, []);

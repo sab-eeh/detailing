@@ -25,8 +25,13 @@ import {
   type VehicleSizeId,
 } from "./knowledge";
 
+// shortcut: per-instance 30s memo so each page render skips a Supabase round trip (~300ms);
+// admin menu edits show publicly within 30s. Move to explicit invalidation if edits must be instant.
+let catalogMemo: { at: number; data: ServiceInfo[] } | undefined;
+
 export const getServiceCatalog = createServerFn({ method: "GET" }).handler(
   async (): Promise<ServiceInfo[]> => {
+    if (catalogMemo && Date.now() - catalogMemo.at < 30_000) return catalogMemo.data;
     const serviceRoleKey =
       process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!process.env["SUPABASE_URL"] || !serviceRoleKey) {
@@ -43,7 +48,7 @@ export const getServiceCatalog = createServerFn({ method: "GET" }).handler(
       .eq("active", true)
       .order("sort");
     if (error) throw new Error("Could not load the service menu.");
-    return (data ?? []).map((s) => ({
+    const services = (data ?? []).map((s) => ({
       slug: s.slug,
       name: s.name,
       short: s.short_description,
@@ -54,6 +59,8 @@ export const getServiceCatalog = createServerFn({ method: "GET" }).handler(
       priceFrom: s.price_from,
       priceTo: s.price_to ?? s.price_from,
     }));
+    catalogMemo = { at: Date.now(), data: services };
+    return services;
   },
 );
 

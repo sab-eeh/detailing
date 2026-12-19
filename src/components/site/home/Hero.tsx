@@ -37,13 +37,16 @@ export function Hero() {
             <video
               ref={video}
               className="h-full w-full object-cover object-center"
-              src="/videos/hero.mp4"
               autoPlay
               muted
               loop
               playsInline
               preload="auto"
-            />
+            >
+              {/* 1.5 MB on phones, 2.6 MB elsewhere: behind the overlay 720p reads as full HD. */}
+              <source src="/videos/hero-540.mp4" type="video/mp4" media="(max-width: 767px)" />
+              <source src="/videos/hero-720.mp4" type="video/mp4" />
+            </video>
           </div>
         </motion.div>
 
