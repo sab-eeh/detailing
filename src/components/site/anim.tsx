@@ -1,5 +1,5 @@
 import { motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -140,3 +140,10 @@ export function Img({
     />
   );
 }
+
+/** Sets --mx/--my so `.spot` cards light up under the cursor. */
+export const trackSpot = (e: PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+};

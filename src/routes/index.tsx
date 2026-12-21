@@ -1,16 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Included, Protection } from "@/components/site/home/Extras";
 import { Hero } from "@/components/site/home/Hero";
-import { BookSection, Reels } from "@/components/site/home/Media";
-import {
-  Benefits,
-  Faq,
-  FinalCta,
-  Process,
-  Results,
-  Services,
-  Statement,
-} from "@/components/site/home/Sections";
+import { BookSection } from "@/components/site/home/Media";
+import { Reviews } from "@/components/site/home/Reviews";
+import { Faq, Services } from "@/components/site/home/Sections";
+import { BeforeAfter, FinalCta, Gallery, Proof, ReelStack } from "@/components/site/home/Showcase";
 import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
@@ -37,17 +30,15 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <SiteShell>
+    <SiteShell className="home">
       <Hero />
+      <Proof />
+      <ReelStack />
       <BookSection />
-      <Statement />
       <Services />
-      <Included />
-      <Process />
-      <Reels />
-      <Results />
-      <Protection />
-      <Benefits />
+      <BeforeAfter />
+      <Reviews />
+      <Gallery />
       <Faq />
       <FinalCta />
     </SiteShell>

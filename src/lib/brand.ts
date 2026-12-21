@@ -14,6 +14,13 @@ export const BRAND = {
   tagline: "Making every ride look its best.",
   positioning: ["Quick", "Affordable", "Quality Results"],
   location: "Your City",
+  /** Google Business Profile shown in the home page review sections. Replace with the real place. */
+  google: {
+    rating: 5.0,
+    reviewCount: 214,
+    reviewsUrl: "https://www.google.com/maps",
+    writeReviewUrl: "https://www.google.com/maps",
+  },
   /** How customers book. */
   bookingMethod: "Book online",
   /** The business whose sample data fills the demo. */

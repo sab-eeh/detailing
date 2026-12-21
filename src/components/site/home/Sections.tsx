@@ -1,29 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  CalendarClock,
-  Car,
-  ClipboardCheck,
-  Lightbulb,
-  Receipt,
-  ShieldCheck,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BRAND } from "@/lib/brand";
 import { useServiceCatalog } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { FAQ } from "@/lib/knowledge";
 import { cn } from "@/lib/utils";
-import { ease, FadeUp, Img, ScrollWords, TextReveal } from "../anim";
+import { ease, FadeUp, Img, TextReveal } from "../anim";
 
 /** Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
 const SERVICE_IMAGES: [RegExp, string][] = [
@@ -56,10 +45,7 @@ function SectionHead({
           <p className="s-eyebrow">{eyebrow}</p>
         </FadeUp>
         <div id={id}>
-          <TextReveal
-            text={title}
-            className="mt-4 text-[clamp(2.1rem,4.6vw,3.75rem)] font-extrabold leading-[1.02]"
-          />
+          <TextReveal text={title} className="display mt-5 text-[clamp(1.6rem,3vw,2.6rem)]" />
         </div>
       </div>
       {intro && (
@@ -68,19 +54,6 @@ function SectionHead({
         </FadeUp>
       )}
     </div>
-  );
-}
-
-export function Statement() {
-  return (
-    <section aria-label="Our approach" className="px-5 py-16 sm:px-8 sm:py-24 lg:py-36">
-      <div className="mx-auto max-w-5xl">
-        <ScrollWords
-          className="text-[clamp(1.6rem,3.2vw,2.6rem)] font-medium leading-[1.25] tracking-[-0.02em]"
-          text={`${BRAND.tagline} Quick, affordable, quality results. Every ride gets the care it deserves, finished until you can see your reflection in it.`}
-        />
-      </div>
-    </section>
   );
 }
 
@@ -137,7 +110,7 @@ export function Services() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.45, ease }}
                 >
-                  <h3 className="text-[clamp(1.6rem,3vw,2.4rem)] font-extrabold leading-tight">
+                  <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)] font-extrabold leading-tight">
                     {s.name}
                   </h3>
                   <p className="mt-2 max-w-md text-white/80 max-sm:line-clamp-2">{s.short}</p>
@@ -234,236 +207,6 @@ export function Services() {
   );
 }
 
-const STEPS = [
-  {
-    Icon: Car,
-    title: "Choose your vehicle",
-    text: "Coupe, sedan, SUV or truck — pricing is tailored to the size of your vehicle.",
-  },
-  {
-    Icon: ClipboardCheck,
-    title: "Pick your services",
-    text: "Combine packages with add-ons. Your total and time update as you choose.",
-  },
-  {
-    Icon: CalendarClock,
-    title: "Choose a date & time",
-    text: "Only genuinely open slots are shown, so there is no back-and-forth.",
-  },
-  {
-    Icon: BadgeCheck,
-    title: "Confirm — we handle the rest",
-    text: `Your request goes straight to ${BRAND.productName}, who confirms the appointment with you.`,
-  },
-];
-
-export function Process() {
-  const ref = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.7", "end 0.6"] });
-  return (
-    <section
-      id="process"
-      aria-labelledby="process-title"
-      className="bg-s-card-2 px-5 py-24 sm:px-8 sm:py-32"
-    >
-      <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-2">
-        <div className="lg:sticky lg:top-36 lg:self-start">
-          <FadeUp>
-            <p className="s-eyebrow">How it works</p>
-          </FadeUp>
-          <div id="process-title">
-            <TextReveal
-              text="From booking to beading water."
-              className="mt-4 text-[clamp(2.1rem,4.6vw,3.75rem)] font-extrabold leading-[1.02]"
-            />
-          </div>
-          <FadeUp delay={0.15}>
-            <p className="mt-6 max-w-md text-lg text-s-muted">
-              Four steps, about two minutes. No account or payment needed to request your time.
-            </p>
-            <Link to="/book" className="s-btn s-btn-solid mt-8">
-              Start booking <ArrowRight aria-hidden />
-            </Link>
-          </FadeUp>
-        </div>
-        <ol ref={ref} className="relative space-y-5 pl-8 sm:pl-12">
-          <span className="absolute bottom-6 left-3 top-6 w-px bg-s-line sm:left-5" aria-hidden />
-          <motion.span
-            style={{ scaleY: scrollYProgress }}
-            className="absolute bottom-6 left-3 top-6 w-px origin-top bg-s-brand sm:left-5"
-            aria-hidden
-          />
-          {STEPS.map(({ Icon, title, text }, i) => (
-            <FadeUp
-              as="li"
-              key={title}
-              delay={0.05}
-              className="relative rounded-[20px] border border-s-line bg-s-card p-7 sm:p-8"
-            >
-              <span
-                className="absolute -left-[2.15rem] top-9 size-3 rounded-full border-2 border-s-brand bg-s-bg sm:-left-[2.65rem]"
-                aria-hidden
-              />
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-extrabold text-s-brand">0{i + 1}</span>
-                <Icon className="size-6 text-s-muted" aria-hidden />
-              </div>
-              <h3 className="mt-6 text-2xl font-extrabold">{title}</h3>
-              <p className="mt-2 text-s-muted">{text}</p>
-            </FadeUp>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-const RESULTS = [
-  { img: "photo-foam-wash", label: "Hand wash" },
-  { img: "hero", label: "Ceramic coating" },
-  { img: "gallery-rangerover", label: "Paint protection film" },
-  { img: "gallery-supra", label: "Interior detailing" },
-  { img: "gallery-911", label: "Exterior enhancement" },
-  { img: "gallery-c63", label: "Gloss enhancement" },
-  { img: "gallery-modely", label: "Full detail" },
-];
-
-/** Large screens: vertical scroll drives the gallery sideways. Touch and reduced motion: native swipe. */
-export function Results() {
-  const ref = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const [pinned, setPinned] = useState(false);
-  const [distance, setDistance] = useState(0);
-  useEffect(() => {
-    const mql = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
-    const measure = () => {
-      const on = mql.matches && !reduce;
-      setPinned(on);
-      setDistance(on ? Math.max(0, (track.current?.scrollWidth ?? 0) - window.innerWidth) : 0);
-    };
-    measure();
-    mql.addEventListener("change", measure);
-    window.addEventListener("resize", measure);
-    return () => {
-      mql.removeEventListener("change", measure);
-      window.removeEventListener("resize", measure);
-    };
-  }, [reduce]);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
-
-  return (
-    <section
-      ref={ref}
-      id="results"
-      aria-labelledby="results-title"
-      style={pinned ? { height: `calc(100svh + ${distance}px)` } : undefined}
-      className={cn("relative", !pinned && "py-24 sm:py-32")}
-    >
-      <div
-        className={cn(
-          pinned && "sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden py-24",
-        )}
-      >
-        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-          <SectionHead
-            id="results-title"
-            eyebrow="Results"
-            title="Recent finishes from the studio."
-          />
-        </div>
-        <motion.div
-          ref={track}
-          style={pinned ? { x } : undefined}
-          className={cn(
-            "mt-10 flex gap-4 px-5 sm:gap-6 sm:px-8 lg:px-[max(2rem,calc((100vw-72rem)/2))]",
-            pinned
-              ? "w-max"
-              : "snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] sm:scroll-px-8 [&::-webkit-scrollbar]:hidden",
-          )}
-        >
-          {RESULTS.map((r) => (
-            <figure
-              key={r.img}
-              className="group relative aspect-[4/5] w-[76vw] shrink-0 snap-start overflow-hidden rounded-[22px] sm:w-[44vw] lg:h-[min(56svh,540px)] lg:w-auto"
-            >
-              <Img
-                name={r.img}
-                alt={`${r.label} example`}
-                sizes="(min-width: 1024px) 34vw, (min-width: 640px) 44vw, 76vw"
-                className="h-full w-full object-cover"
-              />
-              <figcaption className="glass absolute bottom-4 left-4 rounded-full px-4 py-2 text-sm font-bold">
-                {r.label}
-              </figcaption>
-            </figure>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-const BENEFITS = [
-  {
-    Icon: ShieldCheck,
-    title: "Paint-safe process",
-    text: "pH-balanced products, two-bucket washes and measured paint before any polishing.",
-  },
-  {
-    Icon: Lightbulb,
-    title: "Inspected under light",
-    text: "Every panel is checked before your vehicle is handed back.",
-  },
-  {
-    Icon: Receipt,
-    title: "Clear pricing",
-    text: "See your total before you book. Final price is confirmed after inspection.",
-  },
-  {
-    Icon: CalendarClock,
-    title: "Book in minutes",
-    text: "Pick an open time online in about two minutes.",
-  },
-];
-
-export function Benefits() {
-  return (
-    <section id="about" aria-labelledby="benefits-title" className="px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
-        <FadeUp className="overflow-hidden rounded-[20px]">
-          <Img
-            name="gallery-911"
-            alt="Silver coupe with freshly corrected paint under studio lights"
-            className="aspect-[4/5] w-full object-cover object-[50%_60%] max-lg:aspect-[16/10]"
-          />
-        </FadeUp>
-        <div>
-          <FadeUp>
-            <p className="s-eyebrow">Why owners choose us</p>
-            <h2
-              id="benefits-title"
-              className="mt-4 max-w-xl text-[clamp(2rem,4vw,3.25rem)] text-s-ink"
-            >
-              Care you can see in the reflection.
-            </h2>
-          </FadeUp>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-            {BENEFITS.map(({ Icon, title, text }, i) => (
-              <FadeUp as="li" key={title} delay={i * 0.06} className="border-t border-s-line pt-5">
-                <Icon className="size-5 text-s-brand" aria-hidden />
-                <h3 className="mt-4 text-lg text-s-ink">{title}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-s-muted">{text}</p>
-              </FadeUp>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
@@ -475,7 +218,7 @@ export function Faq() {
           <div id="faq-title">
             <TextReveal
               text="Common questions"
-              className="mt-4 text-[clamp(2.1rem,4.6vw,3.75rem)] font-extrabold leading-[1.02]"
+              className="display mt-5 text-[clamp(1.6rem,3vw,2.6rem)]"
             />
           </div>
           <FadeUp delay={0.15}>
@@ -500,35 +243,6 @@ export function Faq() {
             ))}
           </Accordion>
         </FadeUp>
-      </div>
-    </section>
-  );
-}
-
-export function FinalCta() {
-  return (
-    <section aria-labelledby="cta-title" className="px-3 pb-20 sm:px-5">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[20px] px-6 py-24 text-center sm:rounded-[28px] sm:py-32">
-        <Img name="gallery-c63" alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="relative">
-          <div id="cta-title">
-            <TextReveal
-              text="Ready when your car is."
-              className="mx-auto max-w-3xl text-[clamp(2.4rem,6vw,5rem)] font-extrabold leading-[1] text-white"
-            />
-          </div>
-          <FadeUp delay={0.2}>
-            <p className="mx-auto mt-6 max-w-md text-lg text-white/80">
-              {BRAND.tagline} Book online in about two minutes.
-            </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link to="/book" className="s-btn s-btn-brand">
-                Book online <ArrowRight aria-hidden />
-              </Link>
-            </div>
-          </FadeUp>
-        </div>
       </div>
     </section>
   );

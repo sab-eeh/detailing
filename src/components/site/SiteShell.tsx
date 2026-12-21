@@ -6,7 +6,16 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "motion/react";
-import { ArrowRight, ArrowUp, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  MapPin,
+  Moon,
+  Star,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { DetailingMark } from "@/components/admin/DetailingMark";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,8 +25,8 @@ import { ease } from "./anim";
 
 const NAV = [
   { hash: "services", label: "Services" },
-  { hash: "process", label: "Process" },
-  { hash: "results", label: "Results" },
+  { hash: "work", label: "Work" },
+  { hash: "reviews", label: "Reviews" },
   { hash: "faq", label: "FAQ" },
 ] as const;
 
@@ -27,7 +36,8 @@ const THEMES = [
 ] as const;
 type ThemeId = (typeof THEMES)[number]["id"];
 
-export function ThemeToggle({ className }: { className?: string }) {
+/** Site colour theme, persisted; light is the absence of data-theme. */
+function useSiteTheme() {
   const [theme, setTheme] = useState<ThemeId>("dark");
   useEffect(() => {
     setTheme((document.documentElement.dataset.theme as ThemeId | undefined) ?? "light");
@@ -42,6 +52,11 @@ export function ThemeToggle({ className }: { className?: string }) {
       /* storage blocked: theme still applies for this visit */
     }
   };
+  return { theme, pick };
+}
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { theme, pick } = useSiteTheme();
   return (
     <div
       role="radiogroup"
@@ -76,7 +91,7 @@ export function Logo() {
       className="group flex items-center gap-2.5"
       aria-label={`${BRAND.productName} home`}
     >
-      <DetailingMark className="h-9 text-s-ink" />
+      <DetailingMark className="h-9 text-current" />
     </Link>
   );
 }
@@ -118,163 +133,264 @@ function useAccountLink() {
 
 function Nav() {
   const account = useAccountLink();
+  const { theme, pick } = useSiteTheme();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [onHero, setOnHero] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const active = useActiveSection();
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const { rating } = BRAND.google;
 
-  // Compact once scrolled; tuck away while reading down, return on any upward scroll.
+  // Transparent over the home hero video; frosted bar once past it. Tucks away while reading down.
+  const sync = (y: number) => {
+    const hero = document.getElementById("top");
+    setOnHero(!!hero && y < hero.offsetHeight - 96);
+  };
+  useEffect(() => sync(window.scrollY), []);
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 12);
-    setHidden(y > prev && y > 320);
+    sync(y);
+    setHidden(y > prev && y > 480);
   });
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
+  const dark = onHero && !open; // white-on-video styling
+  const ThemeIcon = theme === "dark" ? Moon : Sun;
+
   return (
-    <motion.header
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
-      initial={false}
-      animate={{ y: hidden && !open ? -110 : 0 }}
-      transition={{ duration: 0.7, ease }}
-      onFocusCapture={() => setHidden(false)}
-    >
-      <nav
-        aria-label="Main"
-        className={cn(
-          "glass relative mx-auto flex items-center justify-between rounded-full pl-4 pr-2 transition-[max-width,height,box-shadow] duration-500 ease-[cubic-bezier(.16,1,.3,1)] sm:pl-5",
-          scrolled ? "h-14 max-w-5xl shadow-xl" : "h-16 max-w-6xl",
-        )}
+    <>
+      <motion.header
+        className="fixed inset-x-0 top-0 z-50"
+        initial={false}
+        animate={{ y: hidden && !open ? "-100%" : "0%" }}
+        transition={{ duration: 0.6, ease }}
+        onFocusCapture={() => setHidden(false)}
       >
-        <Logo />
-        <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
-          {NAV.map((n) => (
-            <li key={n.hash} className="relative" onMouseEnter={() => setHovered(n.hash)}>
-              {hovered === n.hash && (
-                <motion.span
-                  layoutId="nav-hover"
-                  className="absolute inset-0 rounded-full bg-s-ink/[0.07]"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  aria-hidden
-                />
-              )}
+        <div
+          className={cn(
+            "relative border-b transition-[background-color,border-color,color] duration-500",
+            dark
+              ? "border-transparent bg-gradient-to-b from-black/50 to-transparent text-white"
+              : open
+                ? "border-transparent bg-transparent text-s-ink"
+                : "border-s-line bg-s-bg/75 text-s-ink backdrop-blur-xl backdrop-saturate-150",
+          )}
+        >
+          <nav
+            aria-label="Main"
+            className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:h-[72px] sm:px-8"
+          >
+            <Logo />
+
+            <ul
+              className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex"
+              onMouseLeave={() => setHovered(null)}
+            >
+              {NAV.map((n) => {
+                const on = active === n.hash;
+                return (
+                  <li key={n.hash} className="relative" onMouseEnter={() => setHovered(n.hash)}>
+                    {hovered === n.hash && (
+                      <motion.span
+                        layoutId="nav-hover"
+                        className="absolute inset-0 rounded-full bg-current opacity-10"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        aria-hidden
+                      />
+                    )}
+                    <Link
+                      to="/"
+                      hash={n.hash}
+                      aria-current={on ? "location" : undefined}
+                      className={cn(
+                        "relative block px-4 py-2 text-[14px] font-medium tracking-wide transition-opacity",
+                        on ? "opacity-100" : "opacity-70 hover:opacity-100",
+                      )}
+                    >
+                      {n.label}
+                    </Link>
+                    {on && (
+                      <motion.span
+                        layoutId="nav-active"
+                        className="absolute inset-x-4 -bottom-[17px] h-0.5 rounded-full bg-gradient-to-r from-[#8cb4ff] to-[#6fe3ff] sm:-bottom-[21px]"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        aria-hidden
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <a
+                href={BRAND.google.reviewsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mr-2 hidden items-center gap-1.5 text-[13px] opacity-80 transition-opacity hover:opacity-100 xl:inline-flex"
+              >
+                <Star className="size-3.5 fill-[#fbbc04] text-[#fbbc04]" aria-hidden />
+                <span className="font-semibold">{rating.toFixed(1)}</span>
+                <span className="opacity-70">on Google</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => pick(theme === "dark" ? "light" : "dark")}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 sm:grid"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
+                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                    exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <ThemeIcon className="size-[18px]" aria-hidden />
+                  </motion.span>
+                </AnimatePresence>
+                <span className="sr-only">
+                  {theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                </span>
+              </button>
+              <Link
+                to={account.to}
+                title={account.label}
+                className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 lg:grid"
+              >
+                <UserRound className="size-[18px]" aria-hidden />
+                <span className="sr-only">{account.label}</span>
+              </Link>
               <Link
                 to="/"
-                hash={n.hash}
-                activeOptions={{ includeHash: true }}
-                aria-current={active === n.hash ? "location" : undefined}
+                hash="booking"
                 className={cn(
-                  "relative block rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
-                  active === n.hash ? "text-s-ink" : "text-s-muted hover:text-s-ink",
+                  "s-btn s-btn-shine ml-1 hidden min-h-10 px-5 text-sm sm:inline-flex",
+                  dark ? "bg-white text-[#0a0a0a]" : "s-btn-brand",
                 )}
               >
-                {n.label}
+                Book now <ArrowRight aria-hidden />
               </Link>
-              {active === n.hash && (
-                <motion.span
-                  layoutId="nav-active"
-                  className="absolute -bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-s-brand"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  aria-hidden
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden sm:inline-flex" />
-          <Link
-            to={account.to}
-            title={account.label}
-            className="hidden size-11 place-items-center rounded-full text-s-muted transition-colors hover:bg-s-ink/[0.07] hover:text-s-ink lg:grid"
-          >
-            <UserRound className="size-5" aria-hidden />
-            <span className="sr-only">{account.label}</span>
-          </Link>
-          <Link to="/book" className="s-btn s-btn-solid s-btn-shine hidden min-h-11 sm:inline-flex">
-            Book now <ArrowRight aria-hidden />
-          </Link>
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-full lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={open ? "x" : "menu"}
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
+              {/* Two-line burger that morphs into a cross. */}
+              <button
+                type="button"
+                className="relative grid size-11 place-items-center rounded-full lg:hidden"
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                onClick={() => setOpen((o) => !o)}
               >
-                {open ? <X className="size-5" /> : <Menu className="size-5" />}
-              </motion.span>
-            </AnimatePresence>
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          </button>
+                <motion.span
+                  className="absolute h-[1.5px] w-5 rounded-full bg-current"
+                  animate={open ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
+                  transition={{ duration: 0.35, ease }}
+                />
+                <motion.span
+                  className="absolute h-[1.5px] w-5 rounded-full bg-current"
+                  animate={open ? { rotate: -45, y: 0 } : { rotate: 0, y: 4 }}
+                  transition={{ duration: 0.35, ease }}
+                />
+                <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              </button>
+            </div>
+          </nav>
+
+          {/* Reading progress: an ice-blue hairline that fills as the page scrolls. */}
+          {!dark && !open && (
+            <motion.span
+              aria-hidden
+              style={{ scaleX: scrollYProgress }}
+              className="absolute inset-x-0 -bottom-px h-px origin-left bg-gradient-to-r from-[#8cb4ff] to-[#6fe3ff]"
+            />
+          )}
         </div>
-      </nav>
+      </motion.header>
+
+      {/* Full-screen mobile menu: circular wipe from the burger, staggered display links. */}
       <AnimatePresence>
         {open && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.35, ease }}
-            className="glass mx-auto mt-2 max-w-6xl origin-top rounded-3xl p-3 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col bg-s-bg px-5 pb-8 pt-24 sm:px-8 lg:hidden"
+            initial={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 44px) 36px)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 44px) 36px)" }}
+            transition={{ duration: 0.6, ease }}
           >
-            <ul>
-              {NAV.map((n, i) => (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-[#8cb4ff]/15 blur-[100px]"
+            />
+            <ul className="relative flex-1">
+              {[...NAV, { hash: "booking", label: "Book" } as const].map((n, i) => (
                 <motion.li
                   key={n.hash}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, ease, delay: 0.05 + i * 0.05 }}
+                  className="border-b border-s-line"
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease, delay: 0.15 + i * 0.06 }}
                 >
                   <Link
                     to="/"
                     hash={n.hash}
                     onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3 text-lg font-bold"
+                    className="group flex items-baseline gap-4 py-4"
                   >
-                    {n.label}
+                    <span className="w-6 text-xs tabular-nums text-s-brand">0{i + 1}</span>
+                    <span className="font-[Archivo] text-[clamp(1.75rem,7vw,2.5rem)] font-semibold uppercase leading-none tracking-tight [font-stretch:125%]">
+                      {n.label}
+                    </span>
+                    <ArrowUpRight
+                      className="ml-auto size-6 self-center text-s-muted transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                      aria-hidden
+                    />
                   </Link>
                 </motion.li>
               ))}
-              <motion.li
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.4, ease, delay: 0.05 + NAV.length * 0.05 }}
-              >
+            </ul>
+            <motion.div
+              className="relative mt-8 space-y-4"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease, delay: 0.5 }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <ThemeToggle />
                 <Link
                   to={account.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-2xl px-4 py-3 text-lg font-bold"
+                  className="inline-flex items-center gap-2 text-sm font-semibold"
                 >
-                  <UserRound className="size-5 text-s-brand" aria-hidden /> {account.label}
+                  <UserRound className="size-4 text-s-brand" aria-hidden /> {account.label}
                 </Link>
-              </motion.li>
-            </ul>
-            <div className="mt-2 flex items-center justify-between gap-3 border-t border-s-line px-2 pt-4">
-              <ThemeToggle />
-              <Link to="/book" onClick={() => setOpen(false)} className="s-btn s-btn-solid">
-                Book now <ArrowRight aria-hidden />
+              </div>
+              <Link
+                to="/"
+                hash="booking"
+                onClick={() => setOpen(false)}
+                className="s-btn s-btn-brand s-btn-shine w-full"
+              >
+                Book your detail <ArrowRight aria-hidden />
               </Link>
-            </div>
+              <p className="flex items-center justify-center gap-1.5 text-sm text-s-muted">
+                <Star className="size-3.5 fill-[#fbbc04] text-[#fbbc04]" aria-hidden />
+                {rating.toFixed(1)} from {BRAND.google.reviewCount} Google reviews
+              </p>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }
 

@@ -53,7 +53,7 @@ export function AuthShell({
           </div>
           <div className="absolute inset-x-0 bottom-0 hidden p-12 lg:block xl:p-16">
             <motion.p
-              className="max-w-xl text-[clamp(2.6rem,4.4vw,4.4rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-white"
+              className="max-w-xl text-[clamp(2.2rem,3.4vw,3.4rem)] font-extrabold leading-[0.98] tracking-[-0.04em] text-white"
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.1, ease, delay: 0.2 }}
@@ -80,9 +80,7 @@ export function AuthShell({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease, delay: 0.1 }}
           >
-            <h1 className="text-[2rem] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[2.5rem]">
-              {heading}
-            </h1>
+            <h1 className="display text-[1.5rem] sm:text-[1.9rem]">{heading}</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-s-muted">{lead}</p>
             <div className="mt-8">{children}</div>
           </motion.div>

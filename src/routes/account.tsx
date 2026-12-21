@@ -72,7 +72,7 @@ function Account() {
       <section className="px-4 pb-24 pt-32 sm:px-6 sm:pt-40">
         <div className="mx-auto max-w-3xl">
           <motion.h1
-            className="text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-[1]"
+            className="text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease }}

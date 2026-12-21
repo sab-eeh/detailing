@@ -31,7 +31,7 @@ function BookPage() {
       <div id="booking" className="scroll-mt-24 px-3 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-40">
         <header className="mx-auto max-w-3xl px-2 text-center">
           <p className="s-eyebrow">Online booking</p>
-          <h1 className="mt-4 text-[clamp(2.3rem,5vw,4rem)] font-extrabold leading-[1.02]">
+          <h1 className="display mt-4 text-[clamp(1.6rem,3vw,2.6rem)]">
             Book your detail in under 2 minutes.
           </h1>
           <p className="mt-4 text-lg text-s-muted">

@@ -591,3 +591,167 @@ html:has(.site) {
     transform: translateX(130%);
   }
 }
+
+/* ---------- Home redesign: scoped so other public pages keep their look ---------- */
+:root[data-theme="dark"] .home,
+.theme-dark .home {
+  /* Graphite + ceramic ice: deep near-black surfaces, cool blue/cyan light. */
+  --s-bg: #07080a;
+  --s-card: #101216;
+  --s-card-2: #0b0d10;
+  --s-line: rgb(214 228 255 / 0.09);
+  --s-brand: #8cb4ff;
+  --s-muted: #9aa0a8;
+}
+.home {
+  --s-ice: #6fe3ff;
+}
+/* Wide uppercase display face for public-site headings (home, booking, auth). */
+.display {
+  font-family: "Archivo", var(--font-sans);
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.home .s-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.home .s-eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+/* Chrome text: a slow light pass across polished metal. */
+.chrome-text {
+  background: linear-gradient(
+    100deg,
+    var(--s-brand) 0%,
+    #ffffff 22%,
+    var(--s-ice, #6fe3ff) 45%,
+    var(--s-brand) 70%,
+    #ffffff 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chrome 7s ease-in-out infinite;
+}
+@keyframes chrome {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@utility animate-marquee-rev {
+  animation: marquee 48s linear infinite reverse;
+}
+.marquee-pause:hover > *,
+.marquee-pause:focus-within > * {
+  animation-play-state: paused;
+}
+/* Cursor-follow light on cards; --mx/--my set by pointer handler. */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--s-brand) 16%, transparent),
+    transparent 45%
+  );
+}
+.spot:hover::before {
+  opacity: 1;
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+@utility animate-scroll-cue {
+  animation: scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* ---------- Hero motion: cinematic, one-shot on load; ambient loops stay subtle ---------- */
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(70%) rotateX(-75deg);
+    filter: blur(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@utility animate-letter-in {
+  animation: letter-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: 50% 100%;
+}
+/* Left-to-right light wipe: the word is "polished" into view. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+    filter: blur(10px) brightness(2);
+  }
+  to {
+    clip-path: inset(0 -5% 0 0);
+    filter: blur(0) brightness(1);
+  }
+}
+@utility animate-wipe-in {
+  animation: wipe-in 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+/* Letterbox bars part like a film opening. */
+@keyframes bar-open {
+  to {
+    transform: scaleY(0);
+  }
+}
+@utility animate-bar-open {
+  animation: bar-open 1.4s cubic-bezier(0.76, 0, 0.24, 1) 0.15s both;
+}
+@keyframes light-drift {
+  0% {
+    transform: translate(-10%, -6%) scale(1);
+  }
+  100% {
+    transform: translate(18%, 10%) scale(1.25);
+  }
+}
+@utility animate-light-drift {
+  animation: light-drift 18s ease-in-out infinite alternate;
+}
+/* Review rotation timer: the current tick fills over one cycle. */
+@keyframes tick-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
