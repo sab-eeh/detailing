@@ -25,6 +25,9 @@ import {
   type VehicleSizeId,
 } from "./knowledge";
 
+// Saved service copy may contain em dashes; the public site shows commas instead.
+const withoutEmDashes = (text: string) => text.replace(/\s*—\s*/g, ", ");
+
 // shortcut: per-instance 30s memo so each page render skips a Supabase round trip (~300ms);
 // admin menu edits show publicly within 30s. Move to explicit invalidation if edits must be instant.
 let catalogMemo: { at: number; data: ServiceInfo[] } | undefined;
@@ -51,8 +54,8 @@ export const getServiceCatalog = createServerFn({ method: "GET" }).handler(
     const services = (data ?? []).map((s) => ({
       slug: s.slug,
       name: s.name,
-      short: s.short_description,
-      description: s.description,
+      short: withoutEmDashes(s.short_description),
+      description: withoutEmDashes(s.description),
       ideal: s.ideal_customer,
       includes: s.includes,
       durationHours: Number(s.duration_hours),
