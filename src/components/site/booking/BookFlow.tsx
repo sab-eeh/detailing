@@ -46,15 +46,6 @@ const VEHICLE_IMAGES: Record<VehicleSizeId, string> = {
   "suv-xl": "car-suv-xl",
   truck: "car-truck",
 };
-const SERVICE_IMAGES: Record<string, string> = {
-  "full-detail": "gallery-c63",
-  "ceramic-coating": "gallery-corvette",
-  "paint-correction": "gallery-rs5",
-  "paint-protection-film": "gallery-rangerover",
-  "interior-detail": "gallery-supra",
-  "maintenance-detail": "photo-foam-wash",
-  "fleet-detailing": "gallery-modely",
-};
 
 const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] as const;
 const LAST = STEPS.length - 1;
@@ -531,7 +522,7 @@ export function BookFlow({
                   {value}
                 </button>
               ) : (
-                (value ?? <span className="text-s-muted">—</span>)
+                (value ?? <span className="text-s-muted">Not set</span>)
               )}
             </dd>
           </div>
@@ -554,7 +545,7 @@ export function BookFlow({
           <span className="inline-flex items-center gap-1.5">
             <Clock className="size-4" aria-hidden /> Time on site
           </span>
-          <span>{cart.durationHours ? hours(cart.durationHours) : "—"}</span>
+          <span>{cart.durationHours ? hours(cart.durationHours) : "Not set"}</span>
         </div>
       </div>
       <p className="mt-5 text-sm leading-relaxed text-s-muted">
@@ -829,14 +820,14 @@ export function BookFlow({
                   title="Choose your services"
                   text={`Prices for a ${vehicleSize(size).name.toLowerCase()}. Combine as many as you like.`}
                 >
-                  <div className="grid gap-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     {catalog.map((s) => {
                       const on = f.services.includes(s.slug);
                       return (
                         <label
                           key={s.slug}
                           className={cn(
-                            "flex cursor-pointer items-start gap-3 rounded-3xl border p-3 transition-colors duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand sm:items-center sm:gap-4 sm:pr-5",
+                            "flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-s-brand",
                             on ? "border-s-brand bg-s-card-2" : "border-s-line hover:bg-s-card-2",
                           )}
                         >
@@ -852,49 +843,15 @@ export function BookFlow({
                               }))
                             }
                           />
-                          <span
-                            className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-s-card-2 sm:size-20"
-                            aria-hidden
-                          >
-                            <Img
-                              name={SERVICE_IMAGES[s.slug] ?? "gallery-c63"}
-                              alt=""
-                              sizes="80px"
-                              className="size-full object-cover"
-                            />
-                            {on && (
-                              <span className="absolute inset-0 grid place-items-center bg-s-brand/55">
-                                <Check className="size-6 text-white" />
-                              </span>
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-start justify-between gap-3">
-                              <span className="font-extrabold leading-tight">{s.name}</span>
-                              <span className="shrink-0 font-extrabold tabular-nums sm:hidden">
-                                {money(sizedPrice(s.priceFrom, size))}
-                              </span>
-                            </span>
-                            <span className="mt-1 line-clamp-2 block text-sm text-s-muted">
-                              {s.short}
-                            </span>
+                          <span className="min-w-0">
+                            <span className="block font-bold">{s.name}</span>
+                            <span className="mt-0.5 block text-sm text-s-muted">{s.short}</span>
                             <span className="mt-1.5 inline-flex items-center gap-1 text-sm text-s-muted">
                               <Clock className="size-3.5" aria-hidden /> {hours(s.durationHours)}
                             </span>
                           </span>
-                          <span className="hidden shrink-0 text-right sm:block">
-                            <span className="block font-extrabold tabular-nums">
-                              {money(sizedPrice(s.priceFrom, size))}
-                            </span>
-                            <span
-                              className={cn(
-                                "ml-auto mt-2 grid size-6 place-items-center rounded-full border transition-colors",
-                                on ? "border-s-brand bg-s-brand text-s-on-brand" : "border-s-line",
-                              )}
-                              aria-hidden
-                            >
-                              {on && <Check className="size-3.5" />}
-                            </span>
+                          <span className="shrink-0 font-bold tabular-nums">
+                            {money(sizedPrice(s.priceFrom, size))}
                           </span>
                         </label>
                       );

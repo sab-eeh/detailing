@@ -10,13 +10,13 @@ export const Route = createFileRoute("/book")({
     typeof s["service"] === "string" ? { service: s["service"] } : {},
   head: () => ({
     meta: [
-      { title: `Book Online — ${BRAND.productName}` },
+      { title: `Book Online | ${BRAND.productName}` },
       {
         name: "description",
         content:
           "Choose your vehicle, services and an open time. Book your detail in under two minutes.",
       },
-      { property: "og:title", content: `Book Online — ${BRAND.productName}` },
+      { property: "og:title", content: `Book Online | ${BRAND.productName}` },
       { property: "og:type", content: "website" },
     ],
   }),
