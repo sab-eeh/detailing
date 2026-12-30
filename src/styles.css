@@ -413,6 +413,80 @@
   --s-glass-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
   --s-glass-hi: rgb(255 255 255 / 0.14);
 }
+/* Refine Detail is a black and white brand: the cars bring the color. */
+:root[data-brand="refine"] {
+  --s-brand: #141414;
+  --s-ice: #8a8a86;
+}
+:root[data-brand="refine"][data-theme="dark"],
+[data-brand="refine"] .theme-dark {
+  --s-brand: #f1f0ec;
+  --s-ice: #9d9c97;
+}
+/* Nissi Luxury: Miami driveway concrete, black uniform, and the turquoise of the 911 in the hero. */
+:root[data-brand="nissi"] {
+  --s-bg: #dfe0dc;
+  --s-card: #f3f3f0;
+  --s-card-2: #e8e9e5;
+  --s-ink: #06090a;
+  --s-muted: #4b5255;
+  --s-line: rgb(6 9 10 / 0.16);
+  --s-brand: #005f74;
+  --s-ice: #1fc0dc;
+}
+:root[data-brand="nissi"][data-theme="dark"],
+:root[data-brand="nissi"][data-theme="dark"] .home,
+[data-brand="nissi"] .theme-dark {
+  --s-bg: #06090a;
+  --s-card: #101719;
+  --s-card-2: #0b1113;
+  --s-ink: #eef2f2;
+  --s-muted: #9fabae;
+  --s-line: rgb(223 240 244 / 0.16);
+  --s-brand: #3ccbe4;
+  --s-ice: #1fc0dc;
+  --s-on-brand: #06090a;
+}
+/* Flared roman capitals, after the lettering in their logo. It only has one weight. */
+[data-brand="nissi"] .display {
+  font-family: "Marcellus", serif;
+  font-stretch: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+/* Foam hero: word and car are sized from the space left above the copy. */
+.foam-stage {
+  container-type: size;
+}
+.foam-word {
+  position: absolute;
+  left: 50%;
+  top: 76px;
+  width: min(92cqw, 270cqh);
+  transform: translateX(-50%);
+}
+.foam-car {
+  position: absolute;
+  left: 50%;
+  bottom: 2cqh;
+  width: min(74cqw, 142cqh);
+  aspect-ratio: 2400 / 1290;
+  transform: translateX(-50%);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 767px) {
+  .foam-car {
+    bottom: 5cqh;
+    width: min(116cqw, 150cqh);
+  }
+  .foam-word {
+    top: max(84px, calc(95cqh - 116cqw * 0.5375 - 92cqw * 0.19));
+  }
+}
 html:has(.site) {
   background: var(--s-bg);
   scroll-behavior: smooth;
@@ -445,6 +519,43 @@ html:has(.site) {
 /* Headings focused by script on step change are not interactive; no ring. */
 .site [tabindex="-1"]:focus-visible {
   outline: none;
+}
+.hero-shade {
+  background-image: linear-gradient(
+    180deg,
+    rgb(7 8 10 / 0.62) 0,
+    rgb(7 8 10 / 0.12) 26%,
+    rgb(7 8 10 / 0.18) 42%,
+    rgb(7 8 10 / 0.72) 78%,
+    rgb(7 8 10) 100%
+  );
+}
+.hero-side {
+  background-image: linear-gradient(90deg, rgb(7 8 10 / 0.6), transparent 62%);
+}
+/* Refine's wide film is already dark: a lighter shade and a smaller title keep the car in view. */
+@media (min-width: 768px) and (orientation: landscape) {
+  [data-brand="refine"] {
+    --hero-title: clamp(2.1rem, 3.8vw, 3.9rem);
+  }
+  [data-brand="refine"] .hero-shade {
+    background-image: linear-gradient(
+      180deg,
+      rgb(7 8 10 / 0.5) 0,
+      transparent 16%,
+      transparent 62%,
+      rgb(7 8 10 / 0.35) 86%,
+      rgb(7 8 10) 100%
+    );
+  }
+  [data-brand="refine"] .hero-side {
+    background-image: linear-gradient(
+      75deg,
+      rgb(7 8 10 / 0.88) 0,
+      rgb(7 8 10 / 0.62) 28%,
+      transparent 54%
+    );
+  }
 }
 .site section[id] {
   scroll-margin-top: 88px;
@@ -551,6 +662,10 @@ html:has(.site) {
     background: var(--s-brand);
     color: var(--s-on-brand);
     box-shadow: 0 8px 24px color-mix(in oklab, var(--s-brand) 35%, transparent);
+  }
+  /* A white button would glow with the tinted shadow. */
+  [data-brand="refine"] .s-btn-brand {
+    box-shadow: none;
   }
   .s-btn-ghost {
     border: 1px solid var(--s-line);

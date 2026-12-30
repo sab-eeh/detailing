@@ -10,15 +10,11 @@ import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Moon, Sun, UserRound } fr
 import { useEffect, useState, type ReactNode } from "react";
 import { DetailingMark } from "@/components/admin/DetailingMark";
 import { supabase } from "@/integrations/supabase/client";
-import { BRAND, SMS_HREF, TEL_HREF } from "@/lib/brand";
+import { BRAND, MESSAGE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease } from "./anim";
 
-const NAV = [
-  { hash: "reels", label: "Reels" },
-  { hash: "services", label: "Services" },
-  { hash: "faq", label: "FAQ" },
-] as const;
+const NAV = BRAND.nav;
 
 const THEMES = [
   { id: "light", label: "Light", Icon: Sun },
@@ -95,7 +91,11 @@ function useActiveSection() {
     );
     if (!els.length) return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      (entries) =>
+        entries.forEach((e) =>
+          // Leaving a section clears it, so nothing stays marked back at the top.
+          setActive((cur) => (e.isIntersecting ? e.target.id : cur === e.target.id ? null : cur)),
+        ),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     els.forEach((e) => io.observe(e));
@@ -108,6 +108,7 @@ function useActiveSection() {
 function useAccountLink() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
+    if (!BRAND.hasBackend) return;
     supabase.auth
       .getSession()
       .then(({ data }) => setSignedIn(!!data.session))
@@ -153,7 +154,8 @@ function Nav() {
     };
   }, [open]);
 
-  const dark = onHero && !open; // white-on-video styling
+  const clear = onHero && !open; // no bar behind the links while over the hero
+  const dark = clear && !BRAND.foam; // white-on-video styling
   const ThemeIcon = theme === "dark" ? Moon : Sun;
 
   return (
@@ -170,7 +172,7 @@ function Nav() {
             "relative border-b transition-[background-color,border-color,color] duration-500",
             dark
               ? "border-transparent bg-gradient-to-b from-black/40 to-transparent text-white"
-              : open
+              : open || clear
                 ? "border-transparent bg-transparent text-s-ink"
                 : "border-s-line bg-s-bg/75 text-s-ink backdrop-blur-xl backdrop-saturate-150",
           )}
@@ -223,10 +225,10 @@ function Nav() {
 
             <div className="flex items-center gap-1.5 sm:gap-2">
               <a
-                href={SMS_HREF}
+                {...MESSAGE.link}
                 className="mr-2 hidden items-center gap-2 text-sm font-semibold opacity-90 transition-opacity hover:opacity-100 xl:inline-flex"
               >
-                <MessageCircle className="size-4" aria-hidden /> {BRAND.phone.display}
+                <MessageCircle className="size-4" aria-hidden /> {MESSAGE.short}
               </a>
               <button
                 type="button"
@@ -249,14 +251,16 @@ function Nav() {
                   {theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 </span>
               </button>
-              <Link
-                to={account.to}
-                title={account.label}
-                className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 lg:grid"
-              >
-                <UserRound className="size-[18px]" aria-hidden />
-                <span className="sr-only">{account.label}</span>
-              </Link>
+              {BRAND.hasBackend && (
+                <Link
+                  to={account.to}
+                  title={account.label}
+                  className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 lg:grid"
+                >
+                  <UserRound className="size-[18px]" aria-hidden />
+                  <span className="sr-only">{account.label}</span>
+                </Link>
+              )}
               <Link
                 to="/"
                 hash="booking"
@@ -291,7 +295,7 @@ function Nav() {
           </nav>
 
           {/* Reading progress: an ice-blue hairline that fills as the page scrolls. */}
-          {!dark && !open && (
+          {!clear && !open && (
             <motion.span
               aria-hidden
               style={{ scaleX: scrollYProgress }}
@@ -317,7 +321,7 @@ function Nav() {
               className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-s-brand/15 blur-[100px]"
             />
             <ul className="relative flex-1">
-              {[...NAV, { hash: "booking", label: "Book" } as const].map((n, i) => (
+              {[...NAV, { hash: "booking", label: "Book" }].map((n, i) => (
                 <motion.li
                   key={n.hash}
                   className="border-b border-s-line"
@@ -350,13 +354,15 @@ function Nav() {
             >
               <div className="flex items-center justify-between gap-3">
                 <ThemeToggle />
-                <Link
-                  to={account.to}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex items-center gap-2 text-sm font-semibold"
-                >
-                  <UserRound className="size-4 text-s-brand" aria-hidden /> {account.label}
-                </Link>
+                {BRAND.hasBackend && (
+                  <Link
+                    to={account.to}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold"
+                  >
+                    <UserRound className="size-4 text-s-brand" aria-hidden /> {account.label}
+                  </Link>
+                )}
               </div>
               <Link
                 to="/"
@@ -367,11 +373,10 @@ function Nav() {
                 Book a detail
               </Link>
               <a
-                href={SMS_HREF}
+                {...MESSAGE.link}
                 className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold"
               >
-                <MessageCircle className="size-4 text-s-brand" aria-hidden /> Text{" "}
-                {BRAND.phone.display}
+                <MessageCircle className="size-4 text-s-brand" aria-hidden /> {MESSAGE.label}
               </a>
             </motion.div>
           </motion.div>
@@ -389,9 +394,7 @@ function Footer() {
           <Link to="/" aria-label={`${BRAND.productName} home`} className="block w-fit">
             <DetailingMark className="h-10 text-s-ink" />
           </Link>
-          <p className="mt-4 max-w-sm text-s-muted">
-            {BRAND.tagline} Mobile and drop-off detailing, booked online or by text.
-          </p>
+          <p className="mt-4 max-w-sm text-s-muted">{BRAND.footerLine}</p>
           <p className="mt-3 flex items-center gap-2 text-sm text-s-muted">
             <MapPin className="size-4 text-s-brand" aria-hidden /> {BRAND.location}
           </p>
@@ -413,8 +416,11 @@ function Footer() {
           <p className="text-sm font-bold">Contact</p>
           <ul className="mt-4 space-y-2.5 text-s-muted">
             <li>
-              <a href={TEL_HREF} className="hover:text-s-ink">
-                Call or text {BRAND.phone.display}
+              <a
+                href={BRAND.phone ? `tel:${BRAND.phone.tel}` : MESSAGE.link.href}
+                className="hover:text-s-ink"
+              >
+                {BRAND.phone ? `Call or text ${BRAND.phone.display}` : MESSAGE.label}
               </a>
             </li>
             <li>
@@ -432,11 +438,13 @@ function Footer() {
                 Book online
               </Link>
             </li>
-            <li>
-              <Link to="/auth" className="hover:text-s-ink">
-                Sign in
-              </Link>
-            </li>
+            {BRAND.hasBackend && (
+              <li>
+                <Link to="/auth" className="hover:text-s-ink">
+                  Sign in
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

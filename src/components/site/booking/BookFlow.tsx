@@ -14,12 +14,23 @@ import {
   ChevronUp,
   CircleCheck,
   Clock,
+  Copy,
+  Instagram,
+  MessageCircle,
   Loader2,
   Pencil,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,11 +41,12 @@ import {
   ADDONS,
   bookingCart,
   sizedPrice,
+  TIME_SLOTS,
   vehicleSize,
   VEHICLE_SIZES,
   type VehicleSizeId,
 } from "@/lib/knowledge";
-import { BRAND } from "@/lib/brand";
+import { BRAND, MESSAGE } from "@/lib/brand";
 import { createBooking, getAvailability } from "@/lib/public.functions";
 import { cn } from "@/lib/utils";
 import { ease, Img } from "../anim";
@@ -51,6 +63,32 @@ const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] a
 const LAST = STEPS.length - 1;
 const MAX_VISIT_HOURS = 10;
 const DRAFT_KEY = "booking-draft";
+/** No database: the flow writes a message the customer sends to the business. */
+const BY_DM = !BRAND.hasBackend;
+/** Words for a visit at the customer's address or a drop-off at the shop. */
+const SITE = BRAND.comesToYou
+  ? {
+      stay: "At your door",
+      ready: "Time on site",
+      readyBy: "Confirmed by message",
+      final: "after we see the car.",
+      when: "Choose the time you'd prefer. We confirm it by message.",
+      details: "So we know who to visit and what we're working on.",
+      price: "Final price confirmed by message",
+      line: "Preferred visit",
+      notes: "Your area or ZIP, stains, pet hair, where to park…",
+    }
+  : {
+      stay: "Drop-off",
+      ready: "Ready date",
+      readyBy: "Set by the shop",
+      final: "by the shop.",
+      when: "Choose the drop-off you'd prefer. The shop confirms it by message.",
+      details: "So the shop knows what's coming in.",
+      price: "Final price set by the shop",
+      line: "Preferred drop-off",
+      notes: "Paint condition, pet hair, gate code, where to park…",
+    };
 
 type Form = {
   size: VehicleSizeId | null;
@@ -89,7 +127,7 @@ const EMPTY: Form = {
 };
 
 const MAX_YEAR = new Date().getFullYear() + 1;
-const detailsSchema = z.object({
+const contactSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name"),
   lastName: z.string().trim().min(1, "Enter your last name"),
   email: z.string().trim().email("Enter a valid email"),
@@ -105,6 +143,8 @@ const detailsSchema = z.object({
   make: z.string().trim().min(1, "Enter the make"),
   model: z.string().trim().min(1, "Enter the model"),
 });
+// The business replies in the DM thread, so it needs no email or phone.
+const detailsSchema = BY_DM ? contactSchema.omit({ email: true, phone: true }) : contactSchema;
 
 const toggle = (list: string[], v: string) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -112,6 +152,8 @@ const hours = (h: number) => {
   const m = Math.round(h * 60);
   return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;
 };
+/** Without a live calendar the business sets the length of the job, so none is promised. */
+const stay = (h: number) => (BY_DM ? SITE.stay : hours(h));
 /** US phone as the user types: (210) 555-0134. */
 function formatPhone(v: string) {
   const d = v
@@ -135,7 +177,7 @@ function nextDays(n: number) {
       day: f(d, { day: "numeric" }),
       mon: f(d, { month: "short" }),
       long: f(d, { weekday: "long", month: "long", day: "numeric" }),
-      closed: dow === "Sun",
+      closed: !BY_DM && dow === "Sun",
     };
   });
 }
@@ -264,7 +306,9 @@ export function BookFlow({
   const slots = useQuery({
     queryKey: ["availability", f.date, f.services, f.addons],
     queryFn: () =>
-      avail({ data: { date: f.date, serviceSlugs: f.services, addonSlugs: f.addons } }),
+      BY_DM
+        ? { slots: TIME_SLOTS.map((time) => ({ time, available: true })) }
+        : avail({ data: { date: f.date, serviceSlugs: f.services, addonSlugs: f.addons } }),
     enabled: !!f.date && f.services.length > 0 && step === 2,
     staleTime: 15_000,
     retry: 2,
@@ -295,6 +339,7 @@ export function BookFlow({
       /* storage blocked or bad draft: start fresh */
     }
     restored.current = true;
+    if (BY_DM) return;
     supabase.auth
       .getSession()
       .then(({ data }) => {
@@ -333,7 +378,7 @@ export function BookFlow({
     if (s === 0) return form.size ? {} : { size: "Choose your vehicle type to see prices." };
     if (s === 1) {
       if (!form.services.length) return { service: "Choose at least one service." };
-      if (cart.durationHours > MAX_VISIT_HOURS)
+      if (!BY_DM && cart.durationHours > MAX_VISIT_HOURS)
         return {
           service: `That's about ${hours(cart.durationHours)} of work, more than one visit allows. Remove a service to continue.`,
         };
@@ -391,6 +436,11 @@ export function BookFlow({
   const submit = async () => {
     for (let s = 0; s < LAST; s++) {
       if (Object.keys(check(s)).length) return go(s);
+    }
+    if (BY_DM) {
+      setDone({ when: when ?? "", ref: "", snapshot: f });
+      document.getElementById("booking")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
     }
     setBusy(true);
     try {
@@ -543,14 +593,17 @@ export function BookFlow({
         </div>
         <div className="mt-1 flex items-center justify-between text-s-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden /> Time on site
+            <Clock className="size-4" aria-hidden /> {BY_DM ? SITE.ready : "Time on site"}
           </span>
-          <span>{cart.durationHours ? hours(cart.durationHours) : "Not set"}</span>
+          <span>
+            {BY_DM ? SITE.readyBy : cart.durationHours ? hours(cart.durationHours) : "Not set"}
+          </span>
         </div>
       </div>
       <p className="mt-5 text-sm leading-relaxed text-s-muted">
         Starting price for your vehicle size. Nothing is charged online; the final price is
-        confirmed after an in-person inspection. Give 24 hours' notice to reschedule.
+        confirmed{" "}
+        {BY_DM ? SITE.final : "after an in-person inspection. Give 24 hours' notice to reschedule."}
       </p>
     </aside>
   );
@@ -558,6 +611,16 @@ export function BookFlow({
   if (done) {
     const s = done.snapshot;
     const scart = bookingCart(s.services, s.addons, catalog, s.size ?? "sedan");
+    if (BY_DM)
+      return (
+        <SendByDm
+          form={s}
+          cart={scart}
+          when={done.when}
+          headingRef={headingRef}
+          onEdit={() => setDone(null)}
+        />
+      );
     return (
       <motion.section
         initial={{ opacity: 0, y: 24 }}
@@ -565,7 +628,7 @@ export function BookFlow({
         transition={{ duration: 0.7, ease }}
         className="mx-auto max-w-2xl overflow-hidden rounded-[32px] border border-s-line bg-s-card"
       >
-        <div className="relative bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgb(31_78_214/0.16),transparent_70%)] p-8 text-center sm:p-12">
+        <div className="relative bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,color-mix(in_oklab,var(--s-brand)_16%,transparent),transparent_70%)] p-8 text-center sm:p-12">
           <motion.div
             initial={{ scale: 0.4, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -655,7 +718,8 @@ export function BookFlow({
             "Sending…"
           ) : (
             <>
-              Send<span className="max-[399px]:hidden"> request</span>
+              {BY_DM ? "Finish" : "Send"}
+              <span className="max-[399px]:hidden"> request</span>
             </>
           )}
           {!busy && <ArrowRight aria-hidden />}
@@ -847,7 +911,7 @@ export function BookFlow({
                             <span className="block font-bold">{s.name}</span>
                             <span className="mt-0.5 block text-sm text-s-muted">{s.short}</span>
                             <span className="mt-1.5 inline-flex items-center gap-1 text-sm text-s-muted">
-                              <Clock className="size-3.5" aria-hidden /> {hours(s.durationHours)}
+                              <Clock className="size-3.5" aria-hidden /> {stay(s.durationHours)}
                             </span>
                           </span>
                           <span className="shrink-0 font-bold tabular-nums">
@@ -895,8 +959,12 @@ export function BookFlow({
               {step === 2 && (
                 <StepHead
                   headingRef={headingRef}
-                  title="Pick a date and time"
-                  text={`Your visit takes about ${hours(cart.durationHours)}. Only open times are shown.`}
+                  title={BY_DM ? "When suits you?" : "Pick a date and time"}
+                  text={
+                    BY_DM
+                      ? SITE.when
+                      : `Your visit takes about ${hours(cart.durationHours)}. Only open times are shown.`
+                  }
                 >
                   <DayPicker
                     days={days}
@@ -976,7 +1044,7 @@ export function BookFlow({
                 <StepHead
                   headingRef={headingRef}
                   title="Your details"
-                  text="So we can confirm your appointment."
+                  text={BY_DM ? SITE.details : "So we can confirm your appointment."}
                 >
                   {/* A real form: Enter moves on, and browsers can autofill. */}
                   <form
@@ -994,22 +1062,24 @@ export function BookFlow({
                           ["email", "Email", "email", "email", "email"],
                           ["phone", "Phone", "tel", "tel", "tel"],
                         ] as const
-                      ).map(([k, label, ac, type, mode]) => (
-                        <Field key={k} id={k} label={label} error={errors[k]}>
-                          <input
-                            id={k}
-                            type={type}
-                            inputMode={mode}
-                            autoComplete={ac}
-                            value={f[k]}
-                            onChange={set(k)}
-                            placeholder={k === "phone" ? "(210) 555-0134" : undefined}
-                            aria-invalid={!!errors[k]}
-                            aria-describedby={errors[k] ? `${k}-err` : undefined}
-                            className={inputCls}
-                          />
-                        </Field>
-                      ))}
+                      )
+                        .filter(([k]) => !BY_DM || (k !== "email" && k !== "phone"))
+                        .map(([k, label, ac, type, mode]) => (
+                          <Field key={k} id={k} label={label} error={errors[k]}>
+                            <input
+                              id={k}
+                              type={type}
+                              inputMode={mode}
+                              autoComplete={ac}
+                              value={f[k]}
+                              onChange={set(k)}
+                              placeholder={k === "phone" ? "(210) 555-0134" : undefined}
+                              aria-invalid={!!errors[k]}
+                              aria-describedby={errors[k] ? `${k}-err` : undefined}
+                              className={inputCls}
+                            />
+                          </Field>
+                        ))}
                     </div>
                     <h3 className="mt-9 text-lg font-extrabold">Vehicle</h3>
                     <div className="mt-4 grid grid-cols-2 gap-5 sm:grid-cols-4">
@@ -1044,7 +1114,7 @@ export function BookFlow({
                           value={f.notes}
                           onChange={set("notes")}
                           maxLength={1000}
-                          placeholder="Paint condition, pet hair, gate code, where to park…"
+                          placeholder={SITE.notes}
                           className={cn(inputCls, "h-auto py-3")}
                         />
                       </Field>
@@ -1059,7 +1129,7 @@ export function BookFlow({
               {step === LAST && (
                 <StepHead
                   headingRef={headingRef}
-                  title="Review and send"
+                  title={BY_DM ? "Review your request" : "Review and send"}
                   text="Check the details below. Nothing is charged online."
                 >
                   <dl className="divide-y divide-s-line rounded-3xl border border-s-line">
@@ -1080,7 +1150,10 @@ export function BookFlow({
                       { label: "When", value: when ?? "", to: 2 },
                       {
                         label: "Contact",
-                        value: `${f.firstName} ${f.lastName}\n${f.email}\n${f.phone}`,
+                        value: [
+                          f.firstName + " " + f.lastName,
+                          ...(BY_DM ? [] : [f.email, f.phone]),
+                        ].join("\n"),
                         to: 3,
                       },
                     ].map((r) => (
@@ -1108,7 +1181,7 @@ export function BookFlow({
                     <span>
                       <span className="block font-bold">Estimated total</span>
                       <span className="text-sm text-s-muted">
-                        About {hours(cart.durationHours)} on site
+                        {BY_DM ? SITE.price : `About ${hours(cart.durationHours)} on site`}
                       </span>
                     </span>
                     <span className="text-3xl font-extrabold tabular-nums">
@@ -1188,7 +1261,7 @@ export function BookFlow({
                     ? `${f.services.length + f.addons.length} item${f.services.length + f.addons.length > 1 ? "s" : ""}`
                     : "Est. total"}
                   {f.services.length > 0 && (
-                    <span className="max-[399px]:hidden"> · {hours(cart.durationHours)}</span>
+                    <span className="max-[399px]:hidden"> · {stay(cart.durationHours)}</span>
                   )}
                 </span>
               </span>
@@ -1205,6 +1278,82 @@ export function BookFlow({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Last step without a database: the finished request as text, ready to send on WhatsApp or Instagram. */
+function SendByDm({
+  form,
+  cart,
+  when,
+  headingRef,
+  onEdit,
+}: {
+  form: Form;
+  cart: ReturnType<typeof bookingCart>;
+  when: string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onEdit: () => void;
+}) {
+  const text = [
+    `Hi ${BRAND.productName}, I'd like to book in.`,
+    "",
+    `Name: ${form.firstName} ${form.lastName}`,
+    `Vehicle: ${form.year} ${form.make} ${form.model}${form.color ? `, ${form.color}` : ""}`,
+    `Services: ${[...cart.services, ...cart.addons].map((x) => x.name).join(", ")}`,
+    `${SITE.line}: ${when}`,
+    `Website estimate: ${money(cart.price)}`,
+    ...(form.notes.trim() ? [`Notes: ${form.notes.trim()}`] : []),
+  ].join("\n");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      toast.error("Copying was blocked. Select the text above and copy it by hand.");
+    }
+  };
+  return (
+    <section className="mx-auto max-w-2xl rounded-[32px] border border-s-line bg-s-card p-6 sm:p-10">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-2xl font-extrabold outline-none sm:text-3xl"
+      >
+        One step left, {form.firstName}.
+      </h2>
+      <p className="mt-3 text-lg text-s-muted">
+        {BRAND.whatsapp
+          ? "Nothing has been sent yet. WhatsApp opens with this message already typed, so you only press send."
+          : `Nothing has been sent yet. Copy your request, then paste it into a message to @${BRAND.instagram.handle}.`}
+      </p>
+      <p className="mt-6 select-text whitespace-pre-line rounded-2xl bg-s-card-2 p-5 text-base leading-relaxed [overflow-wrap:anywhere]">
+        {text}
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        {BRAND.whatsapp ? (
+          <a
+            {...MESSAGE.link}
+            href={`${MESSAGE.link.href}?text=${encodeURIComponent(text)}`}
+            className="s-btn s-btn-brand"
+          >
+            <MessageCircle aria-hidden /> Send on WhatsApp
+          </a>
+        ) : (
+          <a {...MESSAGE.link} onClick={copy} className="s-btn s-btn-brand">
+            <Instagram aria-hidden /> Copy and open Instagram
+          </a>
+        )}
+        <button type="button" onClick={copy} className="s-btn s-btn-ghost">
+          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          <span aria-live="polite">{copied ? "Copied" : "Copy only"}</span>
+        </button>
+        <button type="button" onClick={onEdit} className="s-btn s-btn-ghost">
+          <Pencil aria-hidden /> Edit
+        </button>
+      </div>
+    </section>
   );
 }
 

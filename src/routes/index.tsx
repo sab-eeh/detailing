@@ -1,16 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FoamHero } from "@/components/site/home/FoamHero";
+import { Garage } from "@/components/site/home/Garage";
 import { Hero } from "@/components/site/home/Hero";
 import { BookSection } from "@/components/site/home/Media";
 import { MobileBar } from "@/components/site/home/MobileBar";
 import { Reels } from "@/components/site/home/Reels";
+import { Reviews } from "@/components/site/home/Reviews";
 import { Faq, Services } from "@/components/site/home/Sections";
 import { FinalCta, Proof } from "@/components/site/home/Showcase";
 import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
 
-const title = `${BRAND.productName} Auto Detailing | ${BRAND.location}`;
-const description = `${BRAND.tagline} Mobile and drop-off interior, exterior and ceramic detailing in ${BRAND.location}.`;
+const { title, description, image } = BRAND.seo;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
@@ -21,9 +23,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero-foam.webp" },
+      { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/images/hero-foam.webp" },
+      { name: "twitter:image", content: image },
     ],
   }),
   component: Home,
@@ -32,9 +34,10 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <SiteShell className="home">
-      <Hero />
+      {BRAND.foam ? <FoamHero /> : <Hero />}
       <Proof />
-      <Reels />
+      {BRAND.foam ? <Garage /> : <Reels />}
+      <Reviews />
       <Services />
       <BookSection />
       <Faq />

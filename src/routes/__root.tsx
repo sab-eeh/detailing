@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  redirect,
   useRouter,
   HeadContent,
   Scripts,
@@ -70,6 +71,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    // Brands without a database have no accounts or dashboard to show.
+    if (!BRAND.hasBackend && /^\/(auth|account|admin|reset-password)(\/|$)/.test(location.pathname))
+      throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -79,23 +85,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: `${BRAND.productName}: ${BRAND.tagline} ${BRAND.positioning.join(", ")} auto detailing. Book online in minutes.`,
       },
-      { name: "theme-color", content: "#0e0e0f" },
+      { name: "theme-color", content: LIGHT_FIRST ? "#dfe0dc" : "#0e0e0f" },
       // A pitch demo must never outrank the real business in search.
       ...(BRAND.isConcept ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:site_name", content: BRAND.productName },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero-foam.webp" },
+      { property: "og:image", content: BRAND.seo.image },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: BRAND.favicon },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..600&family=Instrument+Serif:ital@1&family=Inter:opsz,wght@14..32,400..800&family=Michroma&display=swap",
       },
+      ...(BRAND.fontCss ? [{ rel: "stylesheet", href: BRAND.fontCss }] : []),
     ],
   }),
   shellComponent: RootShell,
@@ -104,11 +111,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const THEME_SCRIPT = `try{if(localStorage.getItem("site-theme")==="light")delete document.documentElement.dataset.theme}catch(e){}`;
+const LIGHT_FIRST = BRAND.defaultTheme === "light";
+const THEME_SCRIPT = LIGHT_FIRST
+  ? `try{if(localStorage.getItem("site-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`
+  : `try{if(localStorage.getItem("site-theme")==="light")delete document.documentElement.dataset.theme}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme={LIGHT_FIRST ? undefined : "dark"}
+      data-brand={BRAND.id}
+      suppressHydrationWarning
+    >
       <head>
         {/* Apply the saved site theme before first paint to avoid a flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

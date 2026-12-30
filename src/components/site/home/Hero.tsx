@@ -2,15 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { MessageCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { BRAND, SMS_HREF } from "@/lib/brand";
+import { BRAND, MESSAGE } from "@/lib/brand";
 import { TextReveal } from "../anim";
 
 const at = (delay: number) => ({ animationDelay: `${delay}s` });
 
-const SHADE =
-  "linear-gradient(180deg, rgb(7 8 10 / 0.62) 0, rgb(7 8 10 / 0.12) 26%, rgb(7 8 10 / 0.18) 42%, rgb(7 8 10 / 0.72) 78%, rgb(7 8 10) 100%)";
-
-/** Full-bleed foam wash clip. The poster paints first; the loop fades over it once it plays. */
+/** Full-bleed clip of the business at work. The poster paints first; the loop fades over it once it plays. */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -34,9 +31,9 @@ export function Hero() {
     >
       <motion.div aria-hidden className="absolute inset-0 -z-10" style={{ scale: zoom }}>
         <picture>
-          <source media="(max-width: 767px)" srcSet="/images/hero-foam-mobile.webp" />
+          <source media={BRAND.hero.mobileMedia} srcSet={BRAND.hero.poster.mobile} />
           <img
-            src="/images/hero-foam.webp"
+            src={BRAND.hero.poster.wide}
             alt=""
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover"
@@ -51,17 +48,14 @@ export function Hero() {
           playsInline
           preload="auto"
         >
-          <source src="/videos/hero-foam-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
-          <source src="/videos/hero-foam-1080.mp4" type="video/mp4" />
+          <source src={BRAND.hero.video.mobile} type="video/mp4" media={BRAND.hero.mobileMedia} />
+          <source src={BRAND.hero.video.wide} type="video/mp4" />
         </video>
       </motion.div>
 
-      {/* The sky in this clip is bright: shade the header, then the lower left where the copy sits. */}
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ backgroundImage: SHADE }} />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(7_8_10/0.6),transparent_62%)] max-md:hidden"
-      />
+      {/* Shade the header, then the lower left where the copy sits. Strength is set per brand in styles.css. */}
+      <div aria-hidden className="hero-shade absolute inset-0 -z-10" />
+      <div aria-hidden className="hero-side absolute inset-0 -z-10 max-md:hidden" />
 
       <motion.div
         style={{ opacity: fade }}
@@ -73,15 +67,14 @@ export function Hero() {
             onMount
             delay={0.2}
             text={BRAND.tagline}
-            className="display max-w-[13em] text-[clamp(2.1rem,5vw,4.6rem)] max-[379px]:text-[1.75rem] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-[1.9rem]"
+            className="display max-w-[13em] text-[length:var(--hero-title,clamp(2.1rem,5vw,4.6rem))] max-[379px]:text-[1.75rem] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-[1.9rem]"
           />
         </div>
         <p
           style={at(0.7)}
           className="animate-rise mt-5 max-w-xl [@media(max-height:500px)]:mt-3 [@media(max-height:500px)]:max-w-none text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-white/85"
         >
-          Interior, exterior and ceramic coating across Dallas-Fort Worth. We come to you, or you
-          drop it off.
+          {BRAND.hero.lead}
         </p>
         <div
           style={at(0.85)}
@@ -95,10 +88,10 @@ export function Hero() {
             Book a detail
           </Link>
           <a
-            href={SMS_HREF}
+            {...MESSAGE.link}
             className="s-btn border border-white/35 bg-black/25 px-4 sm:px-6 text-white backdrop-blur-md hover:bg-black/45"
           >
-            <MessageCircle aria-hidden /> Text {BRAND.phone.display}
+            <MessageCircle aria-hidden /> {MESSAGE.label}
           </a>
         </div>
       </motion.div>
