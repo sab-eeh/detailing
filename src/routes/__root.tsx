@@ -77,12 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: `${BRAND.productName} — Auto Detailing` },
       {
         name: "description",
-        content: `${BRAND.productName}: ${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing. Book online in minutes.`,
+        content: `${BRAND.productName}: ${BRAND.tagline} ${BRAND.positioning.join(", ")} auto detailing. Book online in minutes.`,
       },
       { name: "theme-color", content: "#0e0e0f" },
+      // A pitch demo must never outrank the real business in search.
+      ...(BRAND.isConcept ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:site_name", content: BRAND.productName },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero.webp" },
+      { property: "og:image", content: "/images/hero-foam.webp" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

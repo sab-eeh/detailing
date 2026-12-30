@@ -8,44 +8,33 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { BRAND } from "@/lib/brand";
 import { useServiceCatalog } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { FAQ } from "@/lib/knowledge";
 import { cn } from "@/lib/utils";
 import { ease, FadeUp, Img, TextReveal } from "../anim";
 
-/** Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
+/** Stills from Radiant Rides' own reels. Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
 const SERVICE_IMAGES: [RegExp, string][] = [
-  [/ceramic|coating/, "photo-splash"],
-  [/correction|polish/, "gallery-rs5"],
-  [/film|ppf|protection/, "photo-ppf"],
-  [/interior|odor|odour|upholstery/, "gallery-supra"],
-  [/express|maintenance|wash/, "photo-foam-wash"],
-  [/fleet/, "gallery-modely"],
-  [/executive|full|premium/, "gallery-911"],
+  [/ceramic|coating/, "detail-ceramic"],
+  [/correction|polish/, "detail-polish"],
+  [/film|ppf|protection/, "detail-film"],
+  [/interior|odor|odour|upholstery/, "detail-interior"],
+  [/maintenance/, "detail-maintenance"],
+  [/express|wash/, "detail-wash"],
+  [/fleet/, "detail-fleet"],
+  [/executive|full|premium/, "detail-full"],
 ];
 const serviceImage = (slug: string) =>
-  SERVICE_IMAGES.find(([re]) => re.test(slug))?.[1] ?? "gallery-c63";
+  SERVICE_IMAGES.find(([re]) => re.test(slug))?.[1] ?? "detail-full";
 
-function SectionHead({
-  eyebrow,
-  title,
-  intro,
-  id,
-}: {
-  eyebrow: string;
-  title: string;
-  intro?: string;
-  id: string;
-}) {
+function SectionHead({ title, intro, id }: { title: string; intro?: string; id: string }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
       <div>
-        <FadeUp>
-          <p className="s-eyebrow">{eyebrow}</p>
-        </FadeUp>
         <div id={id}>
-          <TextReveal text={title} className="display mt-5 text-[clamp(1.6rem,3vw,2.6rem)]" />
+          <TextReveal text={title} className="display text-[clamp(1.6rem,3vw,2.6rem)]" />
         </div>
       </div>
       {intro && (
@@ -57,7 +46,7 @@ function SectionHead({
   );
 }
 
-/** Service selector: pick from the numbered list, the preview card swaps in place. Fits one screen. */
+/** Service selector: pick from the list, the preview card swaps in place. Fits one screen. */
 export function Services() {
   const catalog = useServiceCatalog().slice(0, 6);
   const [active, setActive] = useState(0);
@@ -65,10 +54,9 @@ export function Services() {
   if (!s) return null;
   return (
     <section id="services" aria-labelledby="services-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[76rem]">
         <SectionHead
           id="services-title"
-          eyebrow="Services"
           title="Services priced for your vehicle."
           intro="Starting prices shown for a sedan. Your total adjusts to vehicle size when you book."
         />
@@ -99,7 +87,7 @@ export function Services() {
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
               <span className="glass absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-sm font-bold text-s-ink">
-                ~{s.durationHours}h in the studio
+                About {s.durationHours} hours
               </span>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -136,7 +124,7 @@ export function Services() {
             </div>
           </FadeUp>
 
-          {/* Numbered list: hover, focus or tap selects. */}
+          {/* List: hover, focus or tap selects. */}
           <ul className="flex flex-col lg:order-1 lg:justify-center">
             {catalog.map((c, i) => {
               const on = c.slug === s.slug;
@@ -169,14 +157,6 @@ export function Services() {
                         aria-hidden
                       />
                     )}
-                    <span
-                      className={cn(
-                        "w-7 text-sm font-bold tabular-nums transition-colors",
-                        on ? "text-s-brand" : "",
-                      )}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     <span className="min-w-0 flex-1 text-[clamp(1.05rem,2vw,1.5rem)] font-extrabold leading-snug tracking-[-0.02em]">
                       {c.name}
                     </span>
@@ -210,20 +190,17 @@ export function Services() {
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="px-5 pb-24 sm:px-8 sm:pb-32">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <div className="mx-auto grid max-w-[76rem] gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <FadeUp>
-            <p className="s-eyebrow">FAQ</p>
-          </FadeUp>
           <div id="faq-title">
             <TextReveal
               text="Common questions"
-              className="display mt-5 text-[clamp(1.6rem,3vw,2.6rem)]"
+              className="display text-[clamp(1.6rem,3vw,2.6rem)]"
             />
           </div>
           <FadeUp delay={0.15}>
             <p className="mt-6 max-w-sm text-lg text-s-muted">
-              Anything else? Add a note when you book.
+              Anything else? Text us at {BRAND.phone.display}.
             </p>
           </FadeUp>
         </div>

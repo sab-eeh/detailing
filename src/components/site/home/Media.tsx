@@ -7,16 +7,13 @@ export function BookSection() {
     <section
       id="booking"
       aria-labelledby="booking-title"
-      className="scroll-mt-24 px-3 py-24 sm:px-6 sm:py-32"
+      className="scroll-mt-24 px-3 pb-20 sm:px-6 sm:pb-28"
     >
       <header className="mx-auto max-w-4xl px-2 text-center">
-        <FadeUp>
-          <p className="s-eyebrow">Online booking</p>
-        </FadeUp>
         <div id="booking-title">
           <TextReveal
             text="Book your detail in under 2 minutes."
-            className="display mt-5 text-[clamp(1.6rem,3vw,2.6rem)]"
+            className="display text-[clamp(1.6rem,3vw,2.6rem)]"
           />
         </div>
         <FadeUp delay={0.15}>
@@ -25,7 +22,7 @@ export function BookSection() {
           </p>
         </FadeUp>
       </header>
-      <FadeUp delay={0.2} className="mx-auto mt-10 max-w-7xl sm:mt-12">
+      <FadeUp delay={0.2} className="mx-auto mt-10 max-w-[76rem] sm:mt-12">
         <BookFlow embedded />
       </FadeUp>
     </section>

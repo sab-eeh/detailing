@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/site/home/Hero";
 import { BookSection } from "@/components/site/home/Media";
-import { Reviews } from "@/components/site/home/Reviews";
+import { MobileBar } from "@/components/site/home/MobileBar";
+import { Reels } from "@/components/site/home/Reels";
 import { Faq, Services } from "@/components/site/home/Sections";
-import { BeforeAfter, FinalCta, Gallery, Proof, ReelStack } from "@/components/site/home/Showcase";
+import { FinalCta, Proof } from "@/components/site/home/Showcase";
 import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
 
-const title = `${BRAND.productName} — Auto Detailing`;
-const description = `${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing. Book online in minutes.`;
+const title = `${BRAND.productName} Auto Detailing | ${BRAND.location}`;
+const description = `${BRAND.tagline} Mobile and drop-off interior, exterior and ceramic detailing in ${BRAND.location}.`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
@@ -20,9 +21,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero.webp" },
+      { property: "og:image", content: "/images/hero-foam.webp" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/images/hero.webp" },
+      { name: "twitter:image", content: "/images/hero-foam.webp" },
     ],
   }),
   component: Home,
@@ -33,14 +34,12 @@ function Home() {
     <SiteShell className="home">
       <Hero />
       <Proof />
-      <ReelStack />
-      <BookSection />
+      <Reels />
       <Services />
-      <BeforeAfter />
-      <Reviews />
-      <Gallery />
+      <BookSection />
       <Faq />
       <FinalCta />
+      <MobileBar />
     </SiteShell>
   );
 }

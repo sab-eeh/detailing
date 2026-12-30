@@ -32,7 +32,7 @@ export function AuthShell({
             transition={{ duration: 2.4, ease }}
           >
             <Img
-              name="photo-ppf"
+              name="detail-ceramic"
               priority
               sizes="(min-width: 1024px) 52vw, 100vw"
               alt=""
