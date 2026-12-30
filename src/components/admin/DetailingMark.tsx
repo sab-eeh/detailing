@@ -1,7 +1,7 @@
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** Wide-set wordmark with a brand-blue full stop. Text follows currentColor; compact shows the initial. */
+/** Emblem plus wordmark from the brand sprite. Ink follows currentColor; compact shows the emblem. */
 export function DetailingMark({
   compact = false,
   className = "",
@@ -11,28 +11,20 @@ export function DetailingMark({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex h-9 shrink-0 items-center whitespace-nowrap font-logo uppercase leading-none",
-        className,
+    <span className={cn("inline-flex h-9 shrink-0 items-center gap-2.5", className)}>
+      <svg
+        viewBox="0 0 386 188"
+        aria-hidden
+        className={compact ? "h-auto w-11" : "h-full w-auto shrink-0"}
+      >
+        <use href={`${BRAND.logoSprite}#emblem`} />
+      </svg>
+      {!compact && (
+        <svg viewBox="0 0 404 48" aria-hidden className="h-[44%] w-auto shrink-0">
+          <use href={`${BRAND.logoSprite}#wordmark`} />
+        </svg>
       )}
-    >
-      {compact ? (
-        <>
-          <span aria-hidden className="text-[20px]">
-            {BRAND.productName.charAt(0)}
-            <span className="text-[#1f4ed6]">.</span>
-          </span>
-          <span className="sr-only">{BRAND.productName}</span>
-        </>
-      ) : (
-        <span className="text-[15px] tracking-[0.14em] sm:text-[17px]">
-          {BRAND.productName}
-          <span aria-hidden className="text-[#1f4ed6]">
-            .
-          </span>
-        </span>
-      )}
+      <span className="sr-only">{BRAND.productName}</span>
     </span>
   );
 }

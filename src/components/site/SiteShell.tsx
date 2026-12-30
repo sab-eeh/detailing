@@ -6,27 +6,17 @@ import {
   useMotionValueEvent,
   useScroll,
 } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  MapPin,
-  Moon,
-  Star,
-  Sun,
-  UserRound,
-} from "lucide-react";
+import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Moon, Sun, UserRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { DetailingMark } from "@/components/admin/DetailingMark";
 import { supabase } from "@/integrations/supabase/client";
-import { BRAND } from "@/lib/brand";
+import { BRAND, SMS_HREF, TEL_HREF } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease } from "./anim";
 
 const NAV = [
+  { hash: "reels", label: "Reels" },
   { hash: "services", label: "Services" },
-  { hash: "work", label: "Work" },
-  { hash: "reviews", label: "Reviews" },
   { hash: "faq", label: "FAQ" },
 ] as const;
 
@@ -91,7 +81,7 @@ export function Logo() {
       className="group flex items-center gap-2.5"
       aria-label={`${BRAND.productName} home`}
     >
-      <DetailingMark className="h-9 text-current" />
+      <DetailingMark className="h-8 text-current sm:h-10" />
     </Link>
   );
 }
@@ -140,7 +130,6 @@ function Nav() {
   const [hovered, setHovered] = useState<string | null>(null);
   const active = useActiveSection();
   const { scrollY, scrollYProgress } = useScroll();
-  const { rating } = BRAND.google;
 
   // Transparent over the home hero video; frosted bar once past it. Tucks away while reading down.
   const sync = (y: number) => {
@@ -180,7 +169,7 @@ function Nav() {
           className={cn(
             "relative border-b transition-[background-color,border-color,color] duration-500",
             dark
-              ? "border-transparent bg-gradient-to-b from-black/50 to-transparent text-white"
+              ? "border-transparent bg-gradient-to-b from-black/40 to-transparent text-white"
               : open
                 ? "border-transparent bg-transparent text-s-ink"
                 : "border-s-line bg-s-bg/75 text-s-ink backdrop-blur-xl backdrop-saturate-150",
@@ -222,7 +211,7 @@ function Nav() {
                     {on && (
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute inset-x-4 -bottom-[17px] h-0.5 rounded-full bg-gradient-to-r from-[#8cb4ff] to-[#6fe3ff] sm:-bottom-[21px]"
+                        className="absolute inset-x-4 -bottom-[17px] h-0.5 rounded-full bg-gradient-to-r from-s-brand to-s-ice sm:-bottom-[21px]"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                         aria-hidden
                       />
@@ -234,14 +223,10 @@ function Nav() {
 
             <div className="flex items-center gap-1.5 sm:gap-2">
               <a
-                href={BRAND.google.reviewsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mr-2 hidden items-center gap-1.5 text-[13px] opacity-80 transition-opacity hover:opacity-100 xl:inline-flex"
+                href={SMS_HREF}
+                className="mr-2 hidden items-center gap-2 text-sm font-semibold opacity-90 transition-opacity hover:opacity-100 xl:inline-flex"
               >
-                <Star className="size-3.5 fill-[#fbbc04] text-[#fbbc04]" aria-hidden />
-                <span className="font-semibold">{rating.toFixed(1)}</span>
-                <span className="opacity-70">on Google</span>
+                <MessageCircle className="size-4" aria-hidden /> {BRAND.phone.display}
               </a>
               <button
                 type="button"
@@ -280,7 +265,7 @@ function Nav() {
                   dark ? "bg-white text-[#0a0a0a]" : "s-btn-brand",
                 )}
               >
-                Book now <ArrowRight aria-hidden />
+                Book now
               </Link>
               {/* Two-line burger that morphs into a cross. */}
               <button
@@ -310,7 +295,7 @@ function Nav() {
             <motion.span
               aria-hidden
               style={{ scaleX: scrollYProgress }}
-              className="absolute inset-x-0 -bottom-px h-px origin-left bg-gradient-to-r from-[#8cb4ff] to-[#6fe3ff]"
+              className="absolute inset-x-0 -bottom-px h-px origin-left bg-gradient-to-r from-s-brand to-s-ice"
             />
           )}
         </div>
@@ -329,7 +314,7 @@ function Nav() {
           >
             <div
               aria-hidden
-              className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-[#8cb4ff]/15 blur-[100px]"
+              className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-s-brand/15 blur-[100px]"
             />
             <ul className="relative flex-1">
               {[...NAV, { hash: "booking", label: "Book" } as const].map((n, i) => (
@@ -346,7 +331,6 @@ function Nav() {
                     onClick={() => setOpen(false)}
                     className="group flex items-baseline gap-4 py-4"
                   >
-                    <span className="w-6 text-xs tabular-nums text-s-brand">0{i + 1}</span>
                     <span className="font-[Archivo] text-[clamp(1.75rem,7vw,2.5rem)] font-semibold uppercase leading-none tracking-tight [font-stretch:125%]">
                       {n.label}
                     </span>
@@ -380,12 +364,15 @@ function Nav() {
                 onClick={() => setOpen(false)}
                 className="s-btn s-btn-brand s-btn-shine w-full"
               >
-                Book your detail <ArrowRight aria-hidden />
+                Book a detail
               </Link>
-              <p className="flex items-center justify-center gap-1.5 text-sm text-s-muted">
-                <Star className="size-3.5 fill-[#fbbc04] text-[#fbbc04]" aria-hidden />
-                {rating.toFixed(1)} from {BRAND.google.reviewCount} Google reviews
-              </p>
+              <a
+                href={SMS_HREF}
+                className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold"
+              >
+                <MessageCircle className="size-4 text-s-brand" aria-hidden /> Text{" "}
+                {BRAND.phone.display}
+              </a>
             </motion.div>
           </motion.div>
         )}
@@ -396,14 +383,14 @@ function Nav() {
 
 function Footer() {
   return (
-    <footer className="border-t border-s-line px-5 pb-10 pt-16 sm:px-8">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="border-t border-s-line px-5 pb-28 pt-16 sm:px-8 lg:pb-10">
+      <div className="mx-auto grid max-w-[76rem] gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link to="/" aria-label={`${BRAND.productName} home`} className="block w-fit">
             <DetailingMark className="h-10 text-s-ink" />
           </Link>
           <p className="mt-4 max-w-sm text-s-muted">
-            {BRAND.tagline} Book a wash, polish or coating online in about two minutes.
+            {BRAND.tagline} Mobile and drop-off detailing, booked online or by text.
           </p>
           <p className="mt-3 flex items-center gap-2 text-sm text-s-muted">
             <MapPin className="size-4 text-s-brand" aria-hidden /> {BRAND.location}
@@ -423,8 +410,23 @@ function Footer() {
           </ul>
         </div>
         <div>
-          <p className="text-sm font-bold">Booking</p>
+          <p className="text-sm font-bold">Contact</p>
           <ul className="mt-4 space-y-2.5 text-s-muted">
+            <li>
+              <a href={TEL_HREF} className="hover:text-s-ink">
+                Call or text {BRAND.phone.display}
+              </a>
+            </li>
+            <li>
+              <a
+                href={BRAND.instagram.url}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-s-ink"
+              >
+                Instagram @{BRAND.instagram.handle}
+              </a>
+            </li>
             <li>
               <Link to="/book" className="hover:text-s-ink">
                 Book online
@@ -438,11 +440,8 @@ function Footer() {
           </ul>
         </div>
       </div>
-      <div className="mx-auto mt-14 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-s-line pt-6 text-sm text-s-muted">
-        <p>
-          © {new Date().getFullYear()} {BRAND.productName} · {BRAND.location}. Prices shown are
-          starting rates.
-        </p>
+      <div className="mx-auto mt-14 flex max-w-[76rem] flex-wrap items-center justify-between gap-4 border-t border-s-line pt-6 text-sm text-s-muted">
+        <p>{BRAND.footerAttribution} Prices shown are sample starting rates.</p>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0 })}

@@ -7,14 +7,14 @@ export const BUSINESS = {
   name: BRAND.productName,
   city: BRAND.location,
   address: BRAND.location,
-  phone: "",
+  phone: BRAND.phone.display,
   email: "",
   hours: [
     { day: "Monday – Friday", time: "8:00 AM – 6:00 PM" },
     { day: "Saturday", time: "9:00 AM – 4:00 PM" },
     { day: "Sunday", time: "Closed" },
   ],
-  serviceArea: BRAND.location,
+  serviceArea: BRAND.cities.join(", "),
 };
 
 export type ServiceInfo = {
@@ -166,28 +166,28 @@ export const SERVICES: ServiceInfo[] = [
 
 export const FAQ = [
   {
-    q: "How long does ceramic coating last?",
-    a: "Our professional coatings are designed for multi-year protection when maintained with regular maintenance details. We'll recommend a package based on your vehicle and how it's driven.",
-  },
-  {
-    q: "Do I need paint correction before ceramic coating?",
-    a: "Coating locks in whatever is underneath, so most vehicles receive at least a light polish. We inspect the paint first and only recommend correction when it's needed.",
-  },
-  {
-    q: "How should I prepare my vehicle?",
-    a: "Remove personal items from the cabin and trunk. No need to wash beforehand — decontamination is part of every service.",
-  },
-  {
-    q: "How do I book?",
-    a: "Pick your vehicle, service and an open time online. It takes about two minutes.",
-  },
-  {
-    q: "What is your cancellation policy?",
-    a: "Please give us at least 24 hours' notice to reschedule or cancel so we can offer the time to another client.",
+    q: "Do you come to me?",
+    a: `Yes. We detail at your home or workplace across Dallas-Fort Worth, including ${BRAND.cities.join(", ")}. You can also drop your car off.`,
   },
   {
     q: "How do I get an exact price?",
-    a: "Pricing depends on vehicle size and paint condition. Request a quote with your vehicle details and we'll reply with a recommendation.",
+    a: `Text photos to ${BRAND.phone.display} with the year, make, model and your ZIP code. Size and condition decide the final price.`,
+  },
+  {
+    q: "How long does ceramic coating last?",
+    a: "We offer a 3-year ceramic coating. Regular maintenance washes help it keep its gloss.",
+  },
+  {
+    q: "Do I need paint correction before ceramic coating?",
+    a: "A coating locks in whatever is underneath, so swirls and haze should come out first. We check the paint and only recommend correction when it needs it.",
+  },
+  {
+    q: "How should I prepare my vehicle?",
+    a: "Take personal items out of the cabin and trunk. No need to wash it first.",
+  },
+  {
+    q: "¿Hablan español?",
+    a: "Sí. Llámanos, mándanos un texto o escríbenos por Instagram en español.",
   },
 ];
 
