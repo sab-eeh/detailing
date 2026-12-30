@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: `${BRAND.productName}: ${BRAND.tagline} ${BRAND.positioning.join(", ")} auto detailing. Book online in minutes.`,
       },
-      { name: "theme-color", content: "#0e0e0f" },
+      { name: "theme-color", content: LIGHT_FIRST ? "#dfe0dc" : "#0e0e0f" },
       // A pitch demo must never outrank the real business in search.
       ...(BRAND.isConcept ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:site_name", content: BRAND.productName },
@@ -102,6 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..600&family=Instrument+Serif:ital@1&family=Inter:opsz,wght@14..32,400..800&family=Michroma&display=swap",
       },
+      ...(BRAND.fontCss ? [{ rel: "stylesheet", href: BRAND.fontCss }] : []),
     ],
   }),
   shellComponent: RootShell,
@@ -110,11 +111,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const THEME_SCRIPT = `try{if(localStorage.getItem("site-theme")==="light")delete document.documentElement.dataset.theme}catch(e){}`;
+const LIGHT_FIRST = BRAND.defaultTheme === "light";
+const THEME_SCRIPT = LIGHT_FIRST
+  ? `try{if(localStorage.getItem("site-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`
+  : `try{if(localStorage.getItem("site-theme")==="light")delete document.documentElement.dataset.theme}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" data-brand={BRAND.id} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme={LIGHT_FIRST ? undefined : "dark"}
+      data-brand={BRAND.id}
+      suppressHydrationWarning
+    >
       <head>
         {/* Apply the saved site theme before first paint to avoid a flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

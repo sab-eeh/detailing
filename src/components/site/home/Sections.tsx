@@ -77,7 +77,11 @@ export function Services() {
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
               <span className="glass absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-sm font-bold text-s-ink">
-                {BRAND.hasBackend ? `About ${s.durationHours} hours` : "Drop-off"}
+                {BRAND.hasBackend
+                  ? `About ${s.durationHours} hours`
+                  : BRAND.comesToYou
+                    ? "We come to you"
+                    : "Drop-off"}
               </span>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div

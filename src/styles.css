@@ -423,6 +423,70 @@
   --s-brand: #f1f0ec;
   --s-ice: #9d9c97;
 }
+/* Nissi Luxury: Miami driveway concrete, black uniform, and the turquoise of the 911 in the hero. */
+:root[data-brand="nissi"] {
+  --s-bg: #dfe0dc;
+  --s-card: #f3f3f0;
+  --s-card-2: #e8e9e5;
+  --s-ink: #06090a;
+  --s-muted: #4b5255;
+  --s-line: rgb(6 9 10 / 0.16);
+  --s-brand: #005f74;
+  --s-ice: #1fc0dc;
+}
+:root[data-brand="nissi"][data-theme="dark"],
+:root[data-brand="nissi"][data-theme="dark"] .home,
+[data-brand="nissi"] .theme-dark {
+  --s-bg: #06090a;
+  --s-card: #101719;
+  --s-card-2: #0b1113;
+  --s-ink: #eef2f2;
+  --s-muted: #9fabae;
+  --s-line: rgb(223 240 244 / 0.16);
+  --s-brand: #3ccbe4;
+  --s-ice: #1fc0dc;
+  --s-on-brand: #06090a;
+}
+/* Flared roman capitals, after the lettering in their logo. It only has one weight. */
+[data-brand="nissi"] .display {
+  font-family: "Marcellus", serif;
+  font-stretch: normal;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+/* Foam hero: word and car are sized from the space left above the copy. */
+.foam-stage {
+  container-type: size;
+}
+.foam-word {
+  position: absolute;
+  left: 50%;
+  top: 76px;
+  width: min(92cqw, 270cqh);
+  transform: translateX(-50%);
+}
+.foam-car {
+  position: absolute;
+  left: 50%;
+  bottom: 2cqh;
+  width: min(74cqw, 142cqh);
+  aspect-ratio: 2400 / 1290;
+  transform: translateX(-50%);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 767px) {
+  .foam-car {
+    bottom: 5cqh;
+    width: min(116cqw, 150cqh);
+  }
+  .foam-word {
+    top: max(84px, calc(95cqh - 116cqw * 0.5375 - 92cqw * 0.19));
+  }
+}
 html:has(.site) {
   background: var(--s-bg);
   scroll-behavior: smooth;

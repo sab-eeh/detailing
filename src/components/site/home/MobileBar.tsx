@@ -45,11 +45,7 @@ export function MobileBar() {
             <Phone className="size-6" aria-hidden />
           </a>
         )}
-        <a
-          {...MESSAGE.link}
-          aria-label={BRAND.phone ? "Text" : "Message on Instagram"}
-          className={item}
-        >
+        <a {...MESSAGE.link} aria-label={MESSAGE.icon} className={item}>
           <MessageCircle className="size-6" aria-hidden />
         </a>
         <a

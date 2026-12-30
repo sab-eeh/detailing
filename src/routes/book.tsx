@@ -37,7 +37,7 @@ function BookPage() {
           <p className="mt-4 text-lg text-s-muted">
             {BRAND.hasBackend
               ? "Pick your vehicle, services and a time. No payment needed to book."
-              : "Pick your vehicle, services and a day, then send it to us on Instagram."}
+              : `Pick your vehicle, services and a day, then send it to us on ${BRAND.whatsapp ? "WhatsApp" : "Instagram"}.`}
           </p>
         </header>
         <div className="mx-auto mt-10 max-w-7xl sm:mt-12">

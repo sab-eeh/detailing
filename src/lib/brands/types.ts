@@ -17,6 +17,8 @@ export type Brand = {
   location: string;
   /** Published phone number, or null when the business only takes messages on Instagram. */
   phone: { display: string; tel: string } | null;
+  /** wa.me number, when the business takes bookings on WhatsApp. Wins over SMS and Instagram. */
+  whatsapp?: string;
   instagram: { handle: string; url: string; dmUrl: string; avatar: string };
   cities: string[];
   logo: { sprite: string; emblem: Mark; wordmark: Mark | null; full: Mark };
@@ -28,6 +30,12 @@ export type Brand = {
    * False: no database. The booking flow writes a message the customer sends by Instagram DM.
    */
   hasBackend: boolean;
+  /** The business drives to the customer, so booking copy says "visit" instead of "drop-off". */
+  comesToYou?: boolean;
+  /** Extra Google Fonts stylesheet, used by the brand's overrides in styles.css. */
+  fontCss?: string;
+  /** Theme for first-time visitors; dark when unset. */
+  defaultTheme?: "light" | "dark";
   /** How customers book. */
   bookingMethod: string;
   /** The business whose sample data fills the demo. */
@@ -42,11 +50,31 @@ export type Brand = {
     /** Screens that get the mobile (vertical) clip. */
     mobileMedia: string;
   };
+  /**
+   * Replaces the hero film with a car visitors wipe clean: two cut-outs of the same car from the
+   * same angle, the foamed one drawn on a canvas over the clean one.
+   */
+  foam?: {
+    clean: string;
+    foamed: string;
+    /** Glove and cloth that follow the pointer. */
+    hand: string;
+    alt: string;
+    /** Logo lettering behind the car. */
+    word: Mark;
+  };
   footerLine: string;
   closing: { title: string; text: string };
   /** Only things the business says about itself; no counts or ratings we cannot back up. */
   ticker: string[];
   facts: { title: string; text: string }[];
+  /** Public reviews, quoted word for word, with a link so anyone can check them. */
+  reviews?: {
+    summary: string;
+    url: string;
+    lead: { quote: string; name: string };
+    more: { quote: string; name: string }[];
+  };
   reels: { id: string; post: string; title: string; note: string }[];
   /** Where reel files live; "<id>" is replaced with the reel id. */
   reelFiles: { video: string; poster: string };

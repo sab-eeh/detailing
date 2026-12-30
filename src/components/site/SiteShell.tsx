@@ -154,7 +154,8 @@ function Nav() {
     };
   }, [open]);
 
-  const dark = onHero && !open; // white-on-video styling
+  const clear = onHero && !open; // no bar behind the links while over the hero
+  const dark = clear && !BRAND.foam; // white-on-video styling
   const ThemeIcon = theme === "dark" ? Moon : Sun;
 
   return (
@@ -171,7 +172,7 @@ function Nav() {
             "relative border-b transition-[background-color,border-color,color] duration-500",
             dark
               ? "border-transparent bg-gradient-to-b from-black/40 to-transparent text-white"
-              : open
+              : open || clear
                 ? "border-transparent bg-transparent text-s-ink"
                 : "border-s-line bg-s-bg/75 text-s-ink backdrop-blur-xl backdrop-saturate-150",
           )}
@@ -294,7 +295,7 @@ function Nav() {
           </nav>
 
           {/* Reading progress: an ice-blue hairline that fills as the page scrolls. */}
-          {!dark && !open && (
+          {!clear && !open && (
             <motion.span
               aria-hidden
               style={{ scaleX: scrollYProgress }}

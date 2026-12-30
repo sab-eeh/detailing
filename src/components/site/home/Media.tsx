@@ -21,7 +21,7 @@ export function BookSection() {
           <p className="mt-5 text-base text-s-muted sm:text-lg">
             {BRAND.hasBackend
               ? "Pick your vehicle, services and a time. No payment needed to book."
-              : "Pick your vehicle, services and a day, then send it to us on Instagram."}
+              : `Pick your vehicle, services and a day, then send it to us on ${BRAND.whatsapp ? "WhatsApp" : "Instagram"}.`}
           </p>
         </FadeUp>
       </header>

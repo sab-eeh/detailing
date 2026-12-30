@@ -16,6 +16,7 @@ import {
   Clock,
   Copy,
   Instagram,
+  MessageCircle,
   Loader2,
   Pencil,
   RotateCcw,
@@ -62,8 +63,32 @@ const STEPS = ["Vehicle", "Services", "Date & time", "Your details", "Review"] a
 const LAST = STEPS.length - 1;
 const MAX_VISIT_HOURS = 10;
 const DRAFT_KEY = "booking-draft";
-/** No database: the flow writes a message the customer sends to the business on Instagram. */
+/** No database: the flow writes a message the customer sends to the business. */
 const BY_DM = !BRAND.hasBackend;
+/** Words for a visit at the customer's address or a drop-off at the shop. */
+const SITE = BRAND.comesToYou
+  ? {
+      stay: "At your door",
+      ready: "Time on site",
+      readyBy: "Confirmed by message",
+      final: "after we see the car.",
+      when: "Choose the time you'd prefer. We confirm it by message.",
+      details: "So we know who to visit and what we're working on.",
+      price: "Final price confirmed by message",
+      line: "Preferred visit",
+      notes: "Your area or ZIP, stains, pet hair, where to park…",
+    }
+  : {
+      stay: "Drop-off",
+      ready: "Ready date",
+      readyBy: "Set by the shop",
+      final: "by the shop.",
+      when: "Choose the drop-off you'd prefer. The shop confirms it by message.",
+      details: "So the shop knows what's coming in.",
+      price: "Final price set by the shop",
+      line: "Preferred drop-off",
+      notes: "Paint condition, pet hair, gate code, where to park…",
+    };
 
 type Form = {
   size: VehicleSizeId | null;
@@ -128,7 +153,7 @@ const hours = (h: number) => {
   return m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`;
 };
 /** Without a live calendar the business sets the length of the job, so none is promised. */
-const stay = (h: number) => (BY_DM ? "Drop-off" : hours(h));
+const stay = (h: number) => (BY_DM ? SITE.stay : hours(h));
 /** US phone as the user types: (210) 555-0134. */
 function formatPhone(v: string) {
   const d = v
@@ -568,19 +593,17 @@ export function BookFlow({
         </div>
         <div className="mt-1 flex items-center justify-between text-s-muted">
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden /> {BY_DM ? "Ready date" : "Time on site"}
+            <Clock className="size-4" aria-hidden /> {BY_DM ? SITE.ready : "Time on site"}
           </span>
           <span>
-            {BY_DM ? "Set by the shop" : cart.durationHours ? hours(cart.durationHours) : "Not set"}
+            {BY_DM ? SITE.readyBy : cart.durationHours ? hours(cart.durationHours) : "Not set"}
           </span>
         </div>
       </div>
       <p className="mt-5 text-sm leading-relaxed text-s-muted">
         Starting price for your vehicle size. Nothing is charged online; the final price is
         confirmed{" "}
-        {BY_DM
-          ? "by the shop."
-          : "after an in-person inspection. Give 24 hours' notice to reschedule."}
+        {BY_DM ? SITE.final : "after an in-person inspection. Give 24 hours' notice to reschedule."}
       </p>
     </aside>
   );
@@ -939,7 +962,7 @@ export function BookFlow({
                   title={BY_DM ? "When suits you?" : "Pick a date and time"}
                   text={
                     BY_DM
-                      ? "Choose the drop-off you'd prefer. The shop confirms it by message."
+                      ? SITE.when
                       : `Your visit takes about ${hours(cart.durationHours)}. Only open times are shown.`
                   }
                 >
@@ -1021,11 +1044,7 @@ export function BookFlow({
                 <StepHead
                   headingRef={headingRef}
                   title="Your details"
-                  text={
-                    BY_DM
-                      ? "So the shop knows what's coming in."
-                      : "So we can confirm your appointment."
-                  }
+                  text={BY_DM ? SITE.details : "So we can confirm your appointment."}
                 >
                   {/* A real form: Enter moves on, and browsers can autofill. */}
                   <form
@@ -1095,7 +1114,7 @@ export function BookFlow({
                           value={f.notes}
                           onChange={set("notes")}
                           maxLength={1000}
-                          placeholder="Paint condition, pet hair, gate code, where to park…"
+                          placeholder={SITE.notes}
                           className={cn(inputCls, "h-auto py-3")}
                         />
                       </Field>
@@ -1162,9 +1181,7 @@ export function BookFlow({
                     <span>
                       <span className="block font-bold">Estimated total</span>
                       <span className="text-sm text-s-muted">
-                        {BY_DM
-                          ? "Final price set by the shop"
-                          : `About ${hours(cart.durationHours)} on site`}
+                        {BY_DM ? SITE.price : `About ${hours(cart.durationHours)} on site`}
                       </span>
                     </span>
                     <span className="text-3xl font-extrabold tabular-nums">
@@ -1264,7 +1281,7 @@ export function BookFlow({
   );
 }
 
-/** Last step without a database: the finished request as text, ready to paste into Instagram. */
+/** Last step without a database: the finished request as text, ready to send on WhatsApp or Instagram. */
 function SendByDm({
   form,
   cart,
@@ -1284,7 +1301,7 @@ function SendByDm({
     `Name: ${form.firstName} ${form.lastName}`,
     `Vehicle: ${form.year} ${form.make} ${form.model}${form.color ? `, ${form.color}` : ""}`,
     `Services: ${[...cart.services, ...cart.addons].map((x) => x.name).join(", ")}`,
-    `Preferred drop-off: ${when}`,
+    `${SITE.line}: ${when}`,
     `Website estimate: ${money(cart.price)}`,
     ...(form.notes.trim() ? [`Notes: ${form.notes.trim()}`] : []),
   ].join("\n");
@@ -1307,16 +1324,27 @@ function SendByDm({
         One step left, {form.firstName}.
       </h2>
       <p className="mt-3 text-lg text-s-muted">
-        Nothing has been sent yet. Copy your request, then paste it into a message to @
-        {BRAND.instagram.handle}.
+        {BRAND.whatsapp
+          ? "Nothing has been sent yet. WhatsApp opens with this message already typed, so you only press send."
+          : `Nothing has been sent yet. Copy your request, then paste it into a message to @${BRAND.instagram.handle}.`}
       </p>
       <p className="mt-6 select-text whitespace-pre-line rounded-2xl bg-s-card-2 p-5 text-base leading-relaxed [overflow-wrap:anywhere]">
         {text}
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <a {...MESSAGE.link} onClick={copy} className="s-btn s-btn-brand">
-          <Instagram aria-hidden /> Copy and open Instagram
-        </a>
+        {BRAND.whatsapp ? (
+          <a
+            {...MESSAGE.link}
+            href={`${MESSAGE.link.href}?text=${encodeURIComponent(text)}`}
+            className="s-btn s-btn-brand"
+          >
+            <MessageCircle aria-hidden /> Send on WhatsApp
+          </a>
+        ) : (
+          <a {...MESSAGE.link} onClick={copy} className="s-btn s-btn-brand">
+            <Instagram aria-hidden /> Copy and open Instagram
+          </a>
+        )}
         <button type="button" onClick={copy} className="s-btn s-btn-ghost">
           {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           <span aria-live="polite">{copied ? "Copied" : "Copy only"}</span>

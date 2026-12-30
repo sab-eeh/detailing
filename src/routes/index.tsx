@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FoamHero } from "@/components/site/home/FoamHero";
+import { Garage } from "@/components/site/home/Garage";
 import { Hero } from "@/components/site/home/Hero";
 import { BookSection } from "@/components/site/home/Media";
 import { MobileBar } from "@/components/site/home/MobileBar";
 import { Reels } from "@/components/site/home/Reels";
+import { Reviews } from "@/components/site/home/Reviews";
 import { Faq, Services } from "@/components/site/home/Sections";
 import { FinalCta, Proof } from "@/components/site/home/Showcase";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -31,9 +34,10 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <SiteShell className="home">
-      <Hero />
+      {BRAND.foam ? <FoamHero /> : <Hero />}
       <Proof />
-      <Reels />
+      {BRAND.foam ? <Garage /> : <Reels />}
+      <Reviews />
       <Services />
       <BookSection />
       <Faq />
