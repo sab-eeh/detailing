@@ -5,7 +5,7 @@ import { BRAND, SMS_HREF, TEL_HREF } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const item =
-  "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium active:bg-current/10";
+  "grid min-h-12 place-items-center rounded-2xl transition-colors hover:bg-current/10 active:bg-current/15";
 
 /**
  * Phone and tablet action bar. Steps aside while the booking section is on screen, because the
@@ -32,15 +32,21 @@ export function MobileBar() {
         away && "translate-y-full",
       )}
     >
-      <div className="mx-auto grid max-w-md grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)] items-center gap-1">
-        <a href={TEL_HREF} className={item}>
-          <Phone className="size-5" aria-hidden /> Call
+      <div className="mx-auto grid max-w-xl grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)] items-center gap-1">
+        <a href={TEL_HREF} aria-label="Call" className={item}>
+          <Phone className="size-6" aria-hidden />
         </a>
-        <a href={SMS_HREF} className={item}>
-          <MessageCircle className="size-5" aria-hidden /> Text
+        <a href={SMS_HREF} aria-label="Text" className={item}>
+          <MessageCircle className="size-6" aria-hidden />
         </a>
-        <a href={BRAND.instagram.url} target="_blank" rel="noreferrer" className={item}>
-          <Instagram className="size-5" aria-hidden /> Instagram
+        <a
+          aria-label="Instagram"
+          href={BRAND.instagram.url}
+          target="_blank"
+          rel="noreferrer"
+          className={item}
+        >
+          <Instagram className="size-6" aria-hidden />
         </a>
         <Link to="/" hash="booking" className="s-btn s-btn-brand min-h-12 px-3 shadow-none">
           <CalendarDays aria-hidden className="max-[359px]:hidden" /> Book now

@@ -33,8 +33,8 @@ function Home() {
   return (
     <SiteShell className="home">
       <Hero />
-      <Reels />
       <Proof />
+      <Reels />
       <Services />
       <BookSection />
       <Faq />

@@ -179,13 +179,13 @@ export function Reels() {
     <section id="reels" aria-labelledby="reels-title" className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl lg:px-8">
         <div className="flex flex-col gap-6 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 lg:px-0">
-          <div id="reels-title">
+          <div id="reels-title" className="min-w-0">
             <TextReveal
               text="Straight from our Instagram."
               className="display max-w-2xl text-[clamp(1.6rem,3vw,2.6rem)]"
             />
           </div>
-          <FadeUp className="flex items-center gap-3">
+          <FadeUp className="flex items-center gap-3 sm:shrink-0">
             <img
               src={BRAND.instagram.avatar}
               alt=""

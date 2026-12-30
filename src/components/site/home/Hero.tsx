@@ -65,7 +65,7 @@ export function Hero() {
 
       <motion.div
         style={{ opacity: fade }}
-        className="mx-auto w-full max-w-7xl px-5 pb-28 pt-32 sm:px-8 lg:pb-20"
+        className="mx-auto w-full max-w-7xl px-5 pb-28 pt-32 max-[379px]:pb-20 max-[379px]:pt-22 sm:px-8 lg:pb-20 [@media(max-height:500px)]:pb-20 [@media(max-height:500px)]:pt-22"
       >
         <div id="hero-title">
           <TextReveal
@@ -73,17 +73,20 @@ export function Hero() {
             onMount
             delay={0.2}
             text={BRAND.tagline}
-            className="display max-w-[13em] text-[clamp(2.1rem,5vw,4.6rem)]"
+            className="display max-w-[13em] text-[clamp(2.1rem,5vw,4.6rem)] max-[379px]:text-[1.75rem] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-[1.9rem]"
           />
         </div>
         <p
           style={at(0.7)}
-          className="animate-rise mt-5 max-w-xl text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-white/85"
+          className="animate-rise mt-5 max-w-xl [@media(max-height:500px)]:mt-3 [@media(max-height:500px)]:max-w-none text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-white/85"
         >
           Interior, exterior and ceramic coating across Dallas-Fort Worth. We come to you, or you
           drop it off.
         </p>
-        <div style={at(0.85)} className="animate-rise mt-8 flex flex-wrap gap-2.5 sm:gap-3">
+        <div
+          style={at(0.85)}
+          className="animate-rise mt-8 flex max-[379px]:mt-6 [@media(max-height:500px)]:mt-5 flex-wrap gap-2.5 sm:gap-3"
+        >
           <Link
             to="/"
             hash="booking"

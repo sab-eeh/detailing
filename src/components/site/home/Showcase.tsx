@@ -41,7 +41,7 @@ function TickerRow() {
 
 export function Proof() {
   return (
-    <section aria-label="At a glance" className="pb-20 sm:pb-28">
+    <section aria-label="At a glance">
       <div className="flex overflow-hidden border-y border-s-line py-5 sm:py-6" aria-hidden>
         <div className="flex w-max animate-marquee motion-reduce:animate-none">
           <TickerRow />
@@ -50,7 +50,7 @@ export function Proof() {
           <TickerRow />
         </div>
       </div>
-      <dl className="mx-auto grid max-w-7xl gap-x-10 px-5 pt-6 sm:grid-cols-2 sm:gap-y-10 sm:px-8 sm:pt-14 lg:grid-cols-4">
+      <dl className="mx-auto grid max-w-7xl gap-x-10 px-5 pt-6 sm:grid-cols-2 sm:gap-y-10 sm:px-8 sm:pt-12 lg:grid-cols-4">
         {FACTS.map((f) => (
           <div
             key={f.title}
