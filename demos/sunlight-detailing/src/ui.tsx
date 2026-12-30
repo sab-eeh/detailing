@@ -1,22 +1,30 @@
 import { clsx, type ClassValue } from "clsx";
-import { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { LOGO_CAR, LOGO_RAYS } from "./logo-paths";
 
 export const ease = [0.16, 1, 0.3, 1] as const;
+export const H2 = "display text-[clamp(1.6rem,3.2vw,2.8rem)]";
 export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
 
-/** The business's own car-and-sunrays mark. `full` adds the arched name, as on their logo. */
-export function Mark({ full = false, className }: { full?: boolean; className?: string }) {
+/** The business's own car-and-sunrays mark. `full` adds the arched name; `car` drops the rays. */
+export function Mark({
+  full = false,
+  car = false,
+  className,
+}: {
+  full?: boolean;
+  car?: boolean;
+  className?: string;
+}) {
   return (
     <svg
-      viewBox="100 20 880 495"
+      viewBox={car ? "336 262 410 245" : "100 20 880 495"}
       className={className}
       role={full ? "img" : undefined}
       aria-label={full ? "Sunlight Detailing" : undefined}
       aria-hidden={full ? undefined : true}
     >
-      <path fill="var(--ray, #fddc00)" d={LOGO_RAYS} />
+      {!car && <path fill="var(--ray, #fddc00)" d={LOGO_RAYS} />}
       <path fill="currentColor" d={LOGO_CAR} />
       {full && (
         <>
@@ -57,12 +65,10 @@ export function Rays({
   inner,
   outer,
   className,
-  animate = false,
 }: {
   inner: number;
   outer: number;
   className?: string;
-  animate?: boolean;
 }) {
   return (
     <svg
@@ -71,20 +77,11 @@ export function Rays({
       style={{ width: outer * 2, height: outer * 2, maxWidth: "none" }}
       aria-hidden
     >
-      {RAYS.map(([deg, len], i) => {
+      {RAYS.map(([deg, len]) => {
         const end = inner + (outer - inner) * len;
         return (
           <g key={deg} transform={`rotate(${deg})`}>
             <polygon
-              className={animate ? "ray-in" : undefined}
-              style={
-                animate
-                  ? {
-                      animationDelay: `${0.25 + Math.abs(i - 4.5) * 0.07}s`,
-                      transformOrigin: `${inner}px 0`,
-                    }
-                  : undefined
-              }
               points={`${inner},-4 ${end},${-end * 0.022} ${end},${end * 0.022} ${inner},4`}
               fill="var(--ray, #fddc00)"
             />
@@ -92,49 +89,5 @@ export function Rays({
         );
       })}
     </svg>
-  );
-}
-
-/** Muted loop that only downloads and plays while on screen, and never for reduced motion. */
-export function LoopVideo({
-  name,
-  label,
-  className,
-  eager = false,
-}: {
-  name: string;
-  label: string;
-  className?: string;
-  eager?: boolean;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [load, setLoad] = useState(eager);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting) {
-          setLoad(true);
-          v.play().catch(() => {});
-        } else v.pause();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, [load]);
-  return (
-    <video
-      ref={ref}
-      src={load ? `/videos/${name}.mp4` : undefined}
-      poster={`/images/${name}.webp`}
-      aria-label={label}
-      className={className}
-      muted
-      loop
-      playsInline
-      preload={eager ? "auto" : "none"}
-    />
   );
 }

@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant light (&:is([data-theme="light"] *));
+
 @theme inline {
   --color-sky: #03aff0;
-  --color-sky-pale: #e6f6fe;
   --color-sun: #fddc00;
-  --color-ink: #052a3e;
+  --color-ink: #07080a;
   --color-s-bg: var(--s-bg);
   --color-s-card: var(--s-card);
   --color-s-card-2: var(--s-card-2);
@@ -13,32 +14,54 @@
   --color-s-line: var(--s-line);
   --color-s-brand: var(--s-brand);
   --color-s-on-brand: var(--s-on-brand);
+  --color-s-error: var(--s-error);
   --color-s-solid: var(--s-solid);
   --color-s-on-solid: var(--s-on-solid);
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-display: "Anybody Variable", "Instrument Sans Variable", system-ui, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* Black, gold and blue, as on the business's own product packaging. Dark is the default. */
 :root {
-  --s-bg: #e6f6fe;
+  --s-bg: #07080a;
+  --s-card: #111317;
+  --s-card-2: #0c0e11;
+  --s-ink: #f4f4f1;
+  --s-muted: #a2a7ae;
+  --s-line: rgb(226 234 245 / 0.12);
+  --s-brand: #fddc00;
+  --s-on-brand: #07080a;
+  --s-error: #ff8f85;
+  --s-solid: #f4f4f1;
+  --s-on-solid: #07080a;
+  --s-glass: rgb(20 22 27 / 0.82);
+  --s-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --s-bg: #f4f5f6;
   --s-card: #ffffff;
-  --s-card-2: #f1f9fe;
-  --s-ink: #052a3e;
-  --s-muted: #44606f;
-  --s-line: rgb(5 42 62 / 0.14);
-  --s-brand: #0072a8;
+  --s-card-2: #eceef0;
+  --s-ink: #0d1013;
+  --s-muted: #555c64;
+  --s-line: rgb(13 16 19 / 0.14);
+  --s-brand: #006a9d;
   --s-on-brand: #ffffff;
-  --s-solid: #052a3e;
+  --s-error: #b42318;
+  --s-solid: #0d1013;
   --s-on-solid: #ffffff;
+  --s-glass: rgb(255 255 255 / 0.9);
+  --s-shadow: 0 24px 60px -30px rgb(13 16 19 / 0.35);
+  color-scheme: light;
 }
 @layer base {
   html {
     scroll-behavior: smooth;
-    background: #052a3e;
+    background: var(--s-bg);
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: #fff;
+    background: var(--s-bg);
     color: var(--s-ink);
     font-family: var(--font-sans);
     font-size: 17px;
@@ -51,16 +74,13 @@
     cursor: pointer;
   }
   section[id] {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 88px;
   }
   :focus-visible {
     outline: 3px solid var(--s-brand);
     outline-offset: 3px;
   }
-  .on-dark :focus-visible,
-  .on-sky :focus-visible {
-    outline-color: var(--s-ink);
-  }
+  /* Panels that stay dark in both themes. */
   .on-dark :focus-visible {
     outline-color: #fddc00;
   }
@@ -69,42 +89,44 @@
   }
   ::selection {
     background: #fddc00;
-    color: #052a3e;
+    color: #07080a;
   }
 }
 
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-stretch: 112%;
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.025em;
+    font-stretch: 125%;
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
     text-wrap: balance;
   }
   .wrap {
     width: 100%;
-    max-width: 1320px;
+    max-width: 1280px;
     margin-inline: auto;
     padding-inline: 20px;
   }
   @media (min-width: 640px) {
     .wrap {
-      padding-inline: 40px;
+      padding-inline: 32px;
     }
   }
   .glass {
-    background: var(--s-card);
+    background: var(--s-glass);
+    backdrop-filter: blur(18px);
     border: 1px solid var(--s-line);
-    box-shadow: 0 18px 50px rgb(5 42 62 / 0.12);
+    box-shadow: var(--s-shadow);
   }
   .s-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0 1.5rem;
+    min-height: 3.1rem;
+    padding: 0 1.6rem;
     border-radius: 999px;
     font-size: 16px;
     font-weight: 700;
@@ -129,45 +151,67 @@
     color: var(--s-on-solid);
   }
   .s-btn-solid:hover {
-    background: #0b4562;
+    background: color-mix(in oklab, var(--s-solid) 86%, var(--s-bg));
   }
   .s-btn-sun,
   .s-btn-brand {
     background: #fddc00;
-    color: #052a3e;
+    color: #07080a;
   }
   .s-btn-sun:hover,
   .s-btn-brand:hover {
-    background: #ffe747;
+    background: #ffe95c;
   }
   .s-btn-ghost {
-    box-shadow: inset 0 0 0 2px currentColor;
+    border: 1px solid color-mix(in oklab, currentColor 32%, transparent);
     color: var(--s-ink);
   }
   .s-btn-ghost:hover {
-    background: rgb(5 42 62 / 0.08);
+    background: color-mix(in oklab, currentColor 9%, transparent);
   }
 }
 
-.ray-in {
-  animation: ray-in 0.9s var(--ease-out-expo) both;
+/* Keeps the headline readable over the film without hiding the car. */
+.hero-shade {
+  background-image:
+    linear-gradient(75deg, rgb(7 8 10 / 0.86) 0, rgb(7 8 10 / 0.52) 32%, transparent 60%),
+    linear-gradient(180deg, rgb(7 8 10 / 0.62) 0, transparent 22%, transparent 60%, #07080a 100%);
 }
-@keyframes ray-in {
-  from {
-    transform: scaleX(0);
+@media (max-width: 767px), (orientation: portrait) {
+  .hero-shade {
+    background-image: linear-gradient(
+      180deg,
+      rgb(7 8 10 / 0.66) 0,
+      transparent 20%,
+      transparent 34%,
+      rgb(7 8 10 / 0.82) 64%,
+      #07080a 100%
+    );
   }
 }
-.sun-up {
-  animation: sun-up 1.1s var(--ease-out-expo) both;
+
+.word-in {
+  animation: word-in 0.9s var(--ease-out-expo) both;
 }
-@keyframes sun-up {
+@keyframes word-in {
   from {
-    transform: translateY(38%);
+    transform: translateY(110%);
+  }
+}
+.marquee {
+  animation: marquee 45s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
   }
   *,
   ::before,
@@ -199,7 +243,7 @@
   outline: none;
 }
 .compare-range:focus-visible ~ .compare-handle > span {
-  outline: 3px solid #052a3e;
+  outline: 3px solid #fff;
   outline-offset: 3px;
 }
 summary::-webkit-details-marker {

@@ -1,56 +1,183 @@
-import { Droplets, Leaf, MoveHorizontal, Plus, Zap } from "lucide-react";
+import { ArrowRight, MoveHorizontal, Phone, Plus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { BUSINESS, TEL } from "./data";
-import { LOGO_CAR } from "./logo-paths";
-import { cn, LoopVideo, Mark, Rays } from "./ui";
+import { BUSINESS, money, SERVICES, TEL } from "./data";
+import { cn, ease, H2, Mark, Rays } from "./ui";
 
 type Book = (service?: string) => void;
-const H2 = "display text-[clamp(2.1rem,5vw,4rem)]";
 
-export function Kit() {
+const TICKER = [
+  "Interior detail",
+  "Exterior detail",
+  "Boat detail",
+  "Clay bar",
+  "Wax and sealant",
+  "Paint correction",
+  "Headlight restoration",
+  "Engine bay cleaning",
+  "Memberships",
+];
+const FACTS = [
+  ["Our own water", "No hose or outdoor tap needed."],
+  ["Our own power", "The generator rides in the truck, so there is nothing to plug in."],
+  ["Car, truck or boat", "From a daily driver to a center console."],
+  ["Open every day", "6 AM to 11 PM, at your home or your office."],
+];
+
+export function Proof() {
   return (
-    <section className="bg-white py-20 lg:py-28">
-      <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
-        <div>
-          <h2 className={H2}>You need a place to park. We bring the rest.</h2>
-          <ul className="mt-10 divide-y divide-s-line border-y border-s-line">
-            {[
-              [Droplets, "Our own water", "No hose or outdoor tap needed."],
-              [
-                Zap,
-                "Our own electricity",
-                "The generator rides in the truck, so there is nothing to plug in.",
-              ],
-              [Leaf, "Eco-friendly products", "The same careful products inside and out."],
-            ].map(([Icon, title, text]) => {
-              const I = Icon as typeof Zap;
-              return (
-                <li key={title as string} className="flex gap-5 py-5">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sun">
-                    <I className="size-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h3 className="text-xl font-bold">{title as string}</h3>
-                    <p className="text-s-muted">{text as string}</p>
-                  </div>
+    <section aria-label="At a glance">
+      <div className="flex overflow-hidden border-y border-s-line py-5 sm:py-6" aria-hidden>
+        <div className="marquee flex w-max">
+          {[0, 1, 2, 3].map((n) => (
+            <ul key={n} className="flex shrink-0 items-center">
+              {TICKER.map((t) => (
+                <li key={t} className="flex items-center text-lg font-medium whitespace-nowrap">
+                  {t}
+                  <span className="mx-6 size-2 rounded-full bg-sun light:bg-s-brand sm:mx-9" />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          ))}
         </div>
-        <figure>
-          <img
-            src="/images/truck-kit.webp"
-            width={720}
-            height={800}
-            loading="lazy"
-            alt="A freshly detailed red Mercedes SL in a driveway, with the Sunlight truck and its generator, tank and hoses parked behind it"
-            className="aspect-[9/10] w-full rounded-[28px] object-cover"
-          />
-          <figcaption className="mt-3 text-s-muted">
-            The whole workshop fits in the truck bed.
-          </figcaption>
-        </figure>
+      </div>
+      <dl className="wrap grid gap-x-10 gap-y-7 pt-10 sm:grid-cols-2 sm:pt-14 lg:grid-cols-4">
+        {FACTS.map(([title, text]) => (
+          <div key={title}>
+            <dt className="text-xl font-semibold">{title}</dt>
+            <dd className="mt-1 text-s-muted">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+const INCLUDES: Record<string, string[]> = {
+  full: ["Everything in interior", "Everything in exterior", "Done in one visit"],
+  interior: [
+    "Vacuum and deep clean",
+    "Carpet and upholstery shampoo",
+    "Leather clean and condition",
+    "Stain removal",
+    "UV protection",
+    "Odor elimination",
+  ],
+  exterior: [
+    "Hand wash and dry",
+    "Clay bar treatment",
+    "Wax or sealant",
+    "Wheel and rim deep clean",
+    "Bug and tar removal",
+    "Tire dressing",
+  ],
+  membership: ["25% off full details", "A free add-on every month", "Pause or cancel any time"],
+  boat: [
+    "Wash and salt removal",
+    "Polishing and restoration",
+    "Marine-grade wax or sealant",
+    "Cabin and upholstery",
+    "Teak and non-skid",
+    "Mold and mildew removal",
+  ],
+};
+
+/** Pick from the list and the photo swaps in place. */
+export function Services({ onBook }: { onBook: Book }) {
+  const [active, setActive] = useState(0);
+  const s = SERVICES[active]!;
+  return (
+    <section id="services" className="pb-20 sm:pb-28">
+      <div className="wrap">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end">
+          <h2 className={H2}>Pick a service, see the price</h2>
+          <p className="max-w-[42ch] text-lg text-s-muted lg:justify-self-end">
+            Starting prices. Your total adjusts to the size of your vehicle when you book.
+          </p>
+        </div>
+        <div className="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+          <div
+            id="service-photo"
+            className="on-dark relative isolate aspect-[4/5] scroll-mt-24 overflow-hidden rounded-[28px] bg-black text-white sm:aspect-[4/3] lg:order-2 lg:aspect-[1/1.08]"
+          >
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={s.slug}
+                src={`/images/${s.slug}.webp`}
+                alt=""
+                className="absolute inset-0 -z-10 size-full object-cover"
+                initial={{ opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, ease }}
+              />
+            </AnimatePresence>
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/25 to-transparent"
+            />
+            <div className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-8">
+              <h3 className="text-3xl font-semibold leading-tight">{s.name}</h3>
+              <p className="mt-1.5 max-w-[44ch] text-white/85">{s.short}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <button type="button" onClick={() => onBook(s.slug)} className="s-btn s-btn-sun">
+                  Book this <ArrowRight aria-hidden />
+                </button>
+                <p className="text-white/85">
+                  From <strong className="text-2xl text-white">{money(s.priceFrom)}</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col justify-between gap-8 lg:order-1">
+            <ul>
+              {SERVICES.map((c, i) => {
+                const on = i === active;
+                return (
+                  <li key={c.slug} className="border-b border-s-line">
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setActive(i);
+                        // The photo sits above the list on small screens, so bring it back.
+                        if (!matchMedia("(min-width: 1024px)").matches)
+                          document
+                            .getElementById("service-photo")
+                            ?.scrollIntoView({ block: "nearest" });
+                      }}
+                      onMouseEnter={() => setActive(i)}
+                      className={cn(
+                        "flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left transition-colors sm:py-5",
+                        on ? "bg-s-card text-s-ink" : "text-s-muted hover:text-s-ink",
+                      )}
+                    >
+                      <span className="min-w-0 flex-1 text-[clamp(1.2rem,2vw,1.5rem)] font-semibold leading-snug">
+                        {c.name}
+                      </span>
+                      <span className="font-semibold tabular-nums">{money(c.priceFrom)}</span>
+                      <ArrowRight
+                        className={cn(
+                          "size-5 transition-transform duration-300",
+                          on ? "text-s-brand" : "-rotate-45 opacity-50",
+                        )}
+                        aria-hidden
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="px-4" aria-live="polite">
+              <p className="font-semibold">{s.name} includes</p>
+              <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-s-muted sm:grid-cols-2 lg:min-h-[6.6rem]">
+                {INCLUDES[s.slug]!.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -59,15 +186,15 @@ export function Kit() {
 export function Compare({ onBook }: { onBook: Book }) {
   const [x, setX] = useState(50);
   return (
-    <section id="work" className="on-sky bg-sun py-20 lg:py-28">
+    <section id="before-after" className="pb-20 sm:pb-28">
       <div className="wrap grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-20">
         <div>
           <h2 className={H2}>Same boat, before and after. Drag to clean it.</h2>
-          <p className="mt-6 max-w-[46ch] text-lg">
+          <p className="mt-6 max-w-[46ch] text-lg text-s-muted">
             Both frames are from Sunlight's own video of a full boat detail, finished with
             machine-applied wax and sealant.
           </p>
-          <button type="button" onClick={() => onBook("boat")} className="s-btn s-btn-solid mt-8">
+          <button type="button" onClick={() => onBook("boat")} className="s-btn s-btn-sun mt-8">
             Book a boat detail
           </button>
         </div>
@@ -93,7 +220,7 @@ export function Compare({ onBook }: { onBook: Book }) {
           </span>
           <span
             className={cn(
-              "absolute bottom-4 right-4 rounded-full bg-white px-4 py-1.5 font-semibold transition-opacity",
+              "absolute bottom-4 right-4 rounded-full bg-white px-4 py-1.5 font-semibold text-ink transition-opacity",
               x > 80 && "opacity-0",
             )}
           >
@@ -124,206 +251,6 @@ export function Compare({ onBook }: { onBook: Book }) {
   );
 }
 
-const SERVICES = [
-  {
-    slug: "interior",
-    title: "Interior",
-    price: 120,
-    img: "interior",
-    alt: "Tan leather interior of a black Mercedes convertible after a detail",
-    book: "Book interior",
-    top: [
-      "Vacuum and deep clean",
-      "Carpet and upholstery shampoo",
-      "Leather clean and condition",
-      "Stain removal",
-    ],
-    more: [
-      "Dashboard and surface disinfection",
-      "UV protection",
-      "Windows and mirrors",
-      "Dust removal",
-      "Door panels and trim",
-      "Floor mats",
-      "Odor elimination",
-    ],
-  },
-  {
-    slug: "exterior",
-    title: "Exterior",
-    price: 85,
-    img: "exterior",
-    alt: "Black Lexus LC convertible with a deep gloss finish",
-    book: "Book exterior",
-    top: ["Hand wash and dry", "Clay bar treatment", "Wax or sealant", "Wheel and rim deep clean"],
-    more: [
-      "Bug, tar and grime removal",
-      "Paint correction",
-      "Tire clean and dressing",
-      "Engine bay cleaning",
-      "Exterior glass",
-      "Trim restoration",
-      "Headlight restoration",
-      "Door jambs and fuel cap",
-    ],
-  },
-  {
-    slug: "boat",
-    title: "Boats",
-    price: 200,
-    img: "boat",
-    alt: "Spotless white bow of a center console boat",
-    book: "Book a boat",
-    top: [
-      "Full wash and salt removal",
-      "Polishing and restoration",
-      "Marine-grade wax or sealant",
-      "Cabin vacuum and wipe-down",
-    ],
-    more: [
-      "Non-skid cleaning",
-      "Metal polishing",
-      "Teak cleaning and brightening",
-      "Mold and mildew removal",
-      "Upholstery cleaning",
-      "Windows",
-      "Engine compartment surfaces",
-      "Bilge wipe-down",
-    ],
-  },
-];
-
-export function Services({ onBook }: { onBook: Book }) {
-  return (
-    <section id="services" className="bg-white py-20 lg:py-28">
-      <div className="wrap">
-        <h2 className={cn(H2, "max-w-[18ch]")}>Pick the part that needs the most love</h2>
-        <div className="mt-14 grid gap-x-10 gap-y-16 md:grid-cols-3">
-          {SERVICES.map((s) => (
-            <article key={s.slug} className="min-w-0">
-              <img
-                src={`/images/${s.img}.webp`}
-                width={720}
-                height={900}
-                loading="lazy"
-                alt={s.alt}
-                className="aspect-[4/5] w-full rounded-t-full object-cover md:aspect-[3/4]"
-              />
-              <div className="mt-6 flex items-end justify-between gap-3">
-                <h3 className="font-display text-3xl font-extrabold leading-none [font-stretch:112%]">
-                  {s.title}
-                </h3>
-                <p className="leading-none text-s-muted">
-                  from{" "}
-                  <span className="font-display text-3xl font-extrabold text-ink">${s.price}</span>
-                </p>
-              </div>
-              <ul className="mt-5 space-y-1.5">
-                {s.top.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <details className="group mt-3">
-                <summary className="inline-flex min-h-11 list-none items-center gap-2 font-semibold text-s-brand">
-                  <Plus className="size-4 transition-transform group-open:rotate-45" aria-hidden />
-                  {s.more.length} more jobs on the list
-                </summary>
-                <ul className="space-y-1.5 pt-1 text-s-muted">
-                  {s.more.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </details>
-              <button
-                type="button"
-                onClick={() => onBook(s.slug)}
-                className="s-btn s-btn-solid mt-4 w-full"
-              >
-                {s.book}
-              </button>
-            </article>
-          ))}
-        </div>
-        <p className="mt-12 text-lg">
-          Want the inside and outside done together?{" "}
-          <button
-            type="button"
-            onClick={() => onBook("full")}
-            className="font-bold text-s-brand underline underline-offset-4"
-          >
-            Book a full detail
-          </button>
-        </p>
-      </div>
-    </section>
-  );
-}
-
-const REELS = [
-  ["DhB_bm-uHu5", "reel-gwagon", "Mercedes G-Wagon", "18,217"],
-  ["Dg9A0Qytka7", "reel-boat", "Center console boat", "2,607"],
-  ["DgyY_z6AnYE", "reel-porsche", "Porsche 911 Cabriolet", "2,500"],
-  ["Df53aRzgzjy", "reel-sl", "Classic Mercedes SL", "1,809"],
-  ["DhRSd22gRop", "reel-lexus", "Lexus LC Convertible", "1,734"],
-] as const;
-
-export function Reels() {
-  return (
-    <section className="on-dark bg-ink py-20 text-white lg:py-28">
-      <div className="wrap">
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-20">
-          <LoopVideo
-            name="reel-aston"
-            label="Aston Martin being foamed, rinsed and dried"
-            className="aspect-[9/16] w-full rounded-[28px] object-cover"
-          />
-          <div>
-            <h2 className={H2}>766,731 views for one Aston Martin wash.</h2>
-            <p className="mt-6 max-w-[46ch] text-lg text-white/80">
-              More than 20,000 people liked it on Instagram. Your car gets the same foam, the same
-              rinse and the same finish.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="https://www.instagram.com/reel/Dg0pYcqgkT3/"
-                target="_blank"
-                rel="noreferrer"
-                className="s-btn s-btn-sun"
-              >
-                Watch it on Instagram
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div
-        role="region"
-        tabIndex={0}
-        aria-label="More detailing videos"
-        className="mt-16 flex snap-x gap-4 overflow-x-auto px-5 pb-4 [scrollbar-color:#fddc00_transparent] [scrollbar-width:thin] sm:px-10 xl:justify-center"
-      >
-        {REELS.map(([code, name, title, views]) => (
-          <a
-            key={code}
-            href={`https://www.instagram.com/reel/${code}/`}
-            target="_blank"
-            rel="noreferrer"
-            className="w-[210px] shrink-0 snap-start scroll-ml-5 sm:w-[230px]"
-          >
-            <LoopVideo
-              name={name}
-              label={title}
-              className="aspect-[9/14] w-full rounded-2xl object-cover"
-            />
-            <span className="mt-3 block font-bold">{title}</span>
-            <span className="text-white/75">{views} views</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 const PLANS = {
   Weekly: [1, 8, 15, 22],
   "Bi-weekly": [1, 15],
@@ -335,10 +262,10 @@ export function Membership({ onBook }: { onBook: Book }) {
   const [plan, setPlan] = useState<Plan>("Bi-weekly");
   const visits: readonly number[] = PLANS[plan];
   return (
-    <section id="memberships" className="bg-white py-20 lg:py-28">
+    <section id="memberships" className="pb-20 sm:pb-28">
       <div className="wrap grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
         <div>
-          <h2 className={H2}>Stay clean with a membership from $50</h2>
+          <h2 className={H2}>Memberships from $50</h2>
           <ul className="mt-8 space-y-4 text-lg">
             {[
               "25% off full details, upgrades and add-ons",
@@ -355,19 +282,19 @@ export function Membership({ onBook }: { onBook: Book }) {
           <button
             type="button"
             onClick={() => onBook("membership")}
-            className="s-btn s-btn-solid mt-9"
+            className="s-btn s-btn-sun mt-9"
           >
             Start a membership
           </button>
         </div>
-        <div className="rounded-[28px] bg-sky-pale p-6 sm:p-9">
+        <div className="rounded-[28px] border border-s-line bg-s-card p-6 sm:p-9">
           <div role="radiogroup" aria-label="How often" className="grid grid-cols-3 gap-2">
             {(Object.keys(PLANS) as Plan[]).map((p) => (
               <label
                 key={p}
                 className={cn(
                   "grid min-h-12 cursor-pointer place-items-center rounded-full text-center font-bold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-s-brand",
-                  p === plan ? "bg-ink text-white" : "bg-white hover:bg-white/60",
+                  p === plan ? "bg-s-solid text-s-on-solid" : "bg-s-card-2 hover:bg-s-line",
                 )}
               >
                 <input
@@ -387,7 +314,9 @@ export function Membership({ onBook }: { onBook: Book }) {
                 key={d}
                 className={cn(
                   "grid aspect-square place-items-center rounded-full text-sm tabular-nums transition-colors duration-300",
-                  visits.includes(d) ? "bg-sun font-extrabold text-ink" : "bg-white text-s-muted",
+                  visits.includes(d)
+                    ? "bg-sun font-extrabold text-ink"
+                    : "bg-s-card-2 text-s-muted",
                 )}
               >
                 {d}
@@ -406,67 +335,11 @@ export function Membership({ onBook }: { onBook: Book }) {
   );
 }
 
-// Spacing between stops follows real latitude, north to south.
-const STOPS = [
-  ["Fort Myers", 74],
-  ["Bonita Springs", 50],
-  ["Naples", 50],
-  ["Marco Island", 0],
-] as const;
-
-export function Area() {
-  return (
-    <section id="area" className="on-sky bg-sky py-20 text-ink lg:py-28">
-      <div className="wrap grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-24">
-        <div>
-          <h2 className={H2}>Fort Myers to Marco Island</h2>
-          <p className="mt-5 max-w-[42ch] text-lg">
-            Home or office, if you are along this stretch of the Gulf, we come to you.
-          </p>
-          <p className="mt-6 text-lg">
-            <strong>Open every day</strong>, 6 AM to 11 PM.
-          </p>
-          <figure className="mt-12 max-w-[46ch] border-t-2 border-ink pt-6">
-            <blockquote className="font-display text-2xl font-bold leading-snug [font-stretch:105%]">
-              “They are very respectful and do an amazing job.”
-            </blockquote>
-            <figcaption className="mt-4">
-              Customer review on Yahoo, February 2026. Rated 5.0 on Google from 5 reviews.
-            </figcaption>
-          </figure>
-        </div>
-        <ol className="self-center">
-          {STOPS.map(([name, gap], i) => (
-            <li
-              key={name}
-              className="relative flex items-start gap-6 pl-12"
-              style={{ paddingBottom: gap }}
-            >
-              {i < STOPS.length - 1 && (
-                <span className="absolute left-[14px] top-5 h-full w-1 bg-ink" aria-hidden />
-              )}
-              <span
-                className={cn(
-                  "absolute left-0 top-2 size-8 rounded-full border-4 border-ink",
-                  name === "Naples" ? "bg-sun" : "bg-white",
-                )}
-                aria-hidden
-              />
-              <span className="font-display text-[clamp(1.7rem,4vw,3.2rem)] font-extrabold leading-tight [font-stretch:112%]">
-                {name}
-                {name === "Naples" && (
-                  <span className="block font-sans text-lg font-semibold">Home base</span>
-                )}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 const FAQ = [
+  [
+    "Where do you go?",
+    "Anywhere from Fort Myers to Marco Island, including Bonita Springs and Naples, our home base. We are open every day, 6 AM to 11 PM.",
+  ],
   [
     "Do I need to have water or an outlet?",
     "No. We bring our own water and electricity, so all we need is a place to park.",
@@ -491,20 +364,32 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <section className="bg-white py-20 lg:py-28">
-      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
-        <h2 className={H2}>Before you book</h2>
-        <div className="border-t border-s-line">
+    <section id="faq" className="pb-20 sm:pb-28">
+      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
+        <div>
+          <h2 className={H2}>Common questions</h2>
+          <p className="mt-5 max-w-[36ch] text-lg text-s-muted">
+            Anything else? Call{" "}
+            <a
+              href={TEL}
+              className="font-semibold whitespace-nowrap text-s-ink underline underline-offset-4"
+            >
+              {BUSINESS.phone}
+            </a>
+            .
+          </p>
+        </div>
+        <div className="self-start rounded-3xl border border-s-line bg-s-card px-5 sm:px-8">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="group border-b border-s-line">
-              <summary className="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-xl font-bold">
+            <details key={q} className="group border-b border-s-line last:border-b-0">
+              <summary className="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-lg font-semibold">
                 {q}
                 <Plus
-                  className="size-5 shrink-0 transition-transform group-open:rotate-45"
+                  className="size-5 shrink-0 text-s-brand transition-transform group-open:rotate-45"
                   aria-hidden
                 />
               </summary>
-              <p className="max-w-[60ch] pb-6 text-lg text-s-muted">{a}</p>
+              <p className="max-w-[60ch] pb-6 text-s-muted">{a}</p>
             </details>
           ))}
         </div>
@@ -513,34 +398,32 @@ export function Faq() {
   );
 }
 
+/** The logo's sun at full size, closing the page. */
 export function FinalCta() {
   return (
     <section
       id="last-call"
-      className="on-sky relative overflow-hidden bg-sun px-5 pt-20 text-center text-ink lg:pt-28"
+      className="on-dark relative isolate overflow-hidden bg-ink px-5 pb-20 pt-60 text-center text-white sm:pb-28 sm:pt-[22rem]"
     >
-      <h2 className="display relative z-10 mx-auto max-w-[16ch] text-[clamp(2.4rem,6.5vw,5.4rem)]">
+      <Rays
+        inner={190}
+        outer={760}
+        className="left-1/2 top-[190px] -z-10 -translate-x-1/2 -translate-y-1/2 scale-[0.62] opacity-90 sm:top-[260px] sm:scale-100"
+      />
+      <Mark
+        car
+        className="absolute left-1/2 top-[104px] w-[180px] -translate-x-1/2 text-sky sm:top-[120px] sm:w-[290px]"
+      />
+      <h2 className="display mx-auto max-w-[17em] text-[clamp(1.7rem,3.8vw,3.4rem)]">
         Leave the keys. We'll handle the shine.
       </h2>
-      <div className="relative z-10 mt-9 flex flex-wrap justify-center gap-3">
-        <a href="#booking" className="s-btn s-btn-solid">
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <a href="#booking" className="s-btn s-btn-sun">
           Book a detail
         </a>
-        <a href={TEL} className="s-btn s-btn-ghost">
-          Call {BUSINESS.phone}
+        <a href={TEL} className="s-btn s-btn-ghost !text-white">
+          <Phone aria-hidden /> Call {BUSINESS.phone}
         </a>
-      </div>
-      <div className="relative mx-auto mt-32 h-[150px] w-[300px] sm:mt-44 sm:h-[230px] sm:w-[460px] [--ray:#fff]">
-        <Rays
-          inner={272}
-          outer={400}
-          className="bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 scale-[0.62] sm:scale-100"
-        />
-        <div className="absolute inset-x-0 bottom-0 overflow-hidden">
-          <svg viewBox="336 262 410 245" className="w-full" aria-hidden>
-            <path fill="currentColor" d={LOGO_CAR} />
-          </svg>
-        </div>
       </div>
     </section>
   );
@@ -548,13 +431,13 @@ export function FinalCta() {
 
 export function Footer() {
   return (
-    <footer className="on-dark bg-ink pb-28 pt-16 text-white lg:pb-12">
+    <footer className="border-t border-s-line pb-28 pt-16 lg:pb-12">
       <div className="wrap">
         <div className="grid gap-12 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <Mark full className="w-56" />
+          <Mark full className="w-52 text-sky light:[--ray:var(--s-ink)]" />
           <div>
             <h2 className="text-lg font-bold">Reach Sunlight</h2>
-            <ul className="mt-3 space-y-1 text-white/85">
+            <ul className="mt-3 space-y-1 text-s-muted">
               <li>
                 <a className="inline-block py-1.5 hover:underline" href={TEL}>
                   {BUSINESS.phone}
@@ -570,14 +453,15 @@ export function Footer() {
                   className="inline-block py-1.5 [overflow-wrap:anywhere] hover:underline"
                   href={`mailto:${BUSINESS.email}`}
                 >
-                  {BUSINESS.email}
+                  {BUSINESS.email.split("@")[0]}@<wbr />
+                  {BUSINESS.email.split("@")[1]}
                 </a>
               </li>
             </ul>
           </div>
           <div>
             <h2 className="text-lg font-bold">See more</h2>
-            <ul className="mt-3 space-y-1 text-white/85">
+            <ul className="mt-3 space-y-1 text-s-muted">
               <li>
                 <a className="inline-block py-1.5 hover:underline" href={BUSINESS.instagram}>
                   @sunlightdetailing on Instagram
@@ -596,7 +480,7 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <p className="mt-14 border-t border-white/20 pt-6 text-sm text-white/75">
+        <p className="mt-14 border-t border-s-line pt-6 text-sm text-s-muted">
           Concept site by Operant Scale. Not the official Sunlight Detailing website. Logo, photos,
           videos and starting prices belong to Sunlight Detailing; view counts are from Instagram,
           December 2026.

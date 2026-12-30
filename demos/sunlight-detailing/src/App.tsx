@@ -2,9 +2,10 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { BookFlow, type Preset } from "./BookFlow";
 import { BUSINESS, TEL } from "./data";
-import { Area, Compare, Faq, FinalCta, Footer, Kit, Membership, Reels, Services } from "./sections";
+import { Reels } from "./Reels";
+import { Compare, Faq, FinalCta, Footer, Membership, Proof, Services } from "./sections";
 import { Hero, Nav } from "./Hero";
-import { cn } from "./ui";
+import { cn, H2 } from "./ui";
 
 export function App() {
   const [preset, setPreset] = useState<Preset | null>(null);
@@ -17,7 +18,7 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <a
         href="#main"
-        className="sr-only z-[60] bg-sun p-3 font-bold focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-[70] bg-sun p-3 font-bold text-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         Skip to content
       </a>
@@ -35,23 +36,22 @@ export function App() {
       <Nav />
       <main id="main">
         <Hero />
-        <Kit />
-        <Compare onBook={book} />
-        <Services onBook={book} />
+        <Proof />
         <Reels />
-        <Membership onBook={book} />
-        <section id="booking" className="bg-sky-pale pb-4 pt-20 lg:py-28">
-          <div className="wrap">
-            <h2 className="display text-[clamp(2.1rem,5vw,4rem)]">Book your detail</h2>
-            <p className="mb-10 mt-4 max-w-[52ch] text-lg text-s-muted">
-              Choose what needs cleaning, see the price, pick a time. No waiting on a call back.
+        <Services onBook={book} />
+        <Compare onBook={book} />
+        <section id="booking" className="pb-20 sm:pb-28">
+          <div className="wrap max-sm:px-3">
+            <h2 className={cn(H2, "text-center")}>Book your detail online</h2>
+            <p className="mx-auto mb-10 mt-4 max-w-[46ch] text-center text-lg text-s-muted">
+              Choose what needs cleaning, see the price and pick a time. No waiting on a call back.
             </p>
             <div id="booking-card" className="scroll-mt-24">
               <BookFlow preset={preset} />
             </div>
           </div>
         </section>
-        <Area />
+        <Membership onBook={book} />
         <Faq />
         <FinalCta />
       </main>
@@ -82,7 +82,7 @@ function MobileBar() {
     <div
       inert={off}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgb(5_42_62/0.15)] transition-transform duration-300 lg:hidden",
+        "fixed inset-x-0 bottom-0 z-40 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2 border-t border-s-line bg-s-bg/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl transition-transform duration-300 lg:hidden",
         off && "translate-y-[130%]",
       )}
     >

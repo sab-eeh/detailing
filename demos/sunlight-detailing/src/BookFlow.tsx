@@ -193,7 +193,7 @@ function downloadIcs(opts: {
 }
 
 const inputCls =
-  "mt-2 h-12 w-full min-w-0 rounded-2xl border border-s-line bg-s-card-2 px-4 text-base text-s-ink outline-none transition-[border-color,box-shadow] placeholder:text-s-muted/70 focus:border-s-brand focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--s-brand)_16%,transparent)] aria-[invalid=true]:border-red-500";
+  "mt-2 h-12 w-full min-w-0 rounded-2xl border border-s-line bg-s-card-2 px-4 text-base text-s-ink outline-none transition-[border-color,box-shadow] placeholder:text-s-muted/70 focus:border-s-brand focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--s-brand)_16%,transparent)] aria-[invalid=true]:border-s-error";
 
 function Field({
   id,
@@ -215,7 +215,7 @@ function Field({
       </label>
       {children}
       {error && (
-        <p id={`${id}-err`} className="mt-1.5 text-sm font-semibold text-red-700">
+        <p id={`${id}-err`} className="mt-1.5 text-sm font-semibold text-s-error">
           {error}
         </p>
       )}
@@ -232,7 +232,7 @@ function ErrorNote({ children }: { children?: string }) {
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="mt-4 text-sm font-semibold text-red-700"
+          className="mt-4 text-sm font-semibold text-s-error"
         >
           {children}
         </motion.p>
