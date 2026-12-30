@@ -755,3 +755,38 @@ html:has(.site) {
     transform: scaleX(1);
   }
 }
+
+/* Radiant Rides landing page: always light, black and sky blue from the logo. */
+:root:has(.radiant),
+:root[data-theme="dark"]:has(.radiant) {
+  background: #ffffff;
+  color-scheme: light;
+}
+.site.radiant {
+  --s-bg: #ffffff;
+  --s-card: #ffffff;
+  --s-card-2: #eef7fd;
+  --s-ink: #0b0d10;
+  --s-muted: #4d5660;
+  --s-line: rgb(11 13 16 / 0.12);
+  --s-brand: #4db5f2;
+  --s-on-brand: #0b0d10;
+  --s-solid: #0b0d10;
+  --s-on-solid: #ffffff;
+}
+.site.radiant :focus-visible {
+  outline-color: #0b6fae;
+}
+.radiant-field {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid rgb(11 13 16 / 0.45);
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 0.65rem 0.9rem;
+  font-size: 16px;
+  color: var(--s-ink);
+}
+.radiant-field::placeholder {
+  color: #6a737d;
+}

@@ -1,46 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Hero } from "@/components/site/home/Hero";
-import { BookSection } from "@/components/site/home/Media";
-import { Reviews } from "@/components/site/home/Reviews";
-import { Faq, Services } from "@/components/site/home/Sections";
-import { BeforeAfter, FinalCta, Gallery, Proof, ReelStack } from "@/components/site/home/Showcase";
-import { SiteShell } from "@/components/site/SiteShell";
-import { BRAND } from "@/lib/brand";
-import { serviceCatalogOptions } from "@/lib/catalog";
+import { RadiantLanding } from "@/components/site/radiant/RadiantLanding";
+import { CLIENT } from "@/lib/brand";
 
-const title = `${BRAND.productName} — Auto Detailing`;
-const description = `${BRAND.tagline} ${BRAND.positioning.join(" • ")} auto detailing. Book online in minutes.`;
+const title = `${CLIENT.fullName} | Mobile detailing in Dallas-Fort Worth`;
+const description = `Mobile and drop-off auto detailing across DFW. Interior, exterior, paint correction and ceramic coating. Call or text ${CLIENT.phone} for a quote.`;
+const image = `${CLIENT.siteUrl}/images/radiant/og.jpg`;
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
   head: () => ({
     meta: [
       { title },
       { name: "description", content: description },
+      // Concept page: keep it out of search until the business signs it off.
+      { name: "robots", content: "noindex" },
+      { name: "theme-color", content: "#ffffff" },
+      { property: "og:site_name", content: CLIENT.fullName },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero.webp" },
+      { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/images/hero.webp" },
+      { name: "twitter:image", content: image },
     ],
   }),
-  component: Home,
+  component: RadiantLanding,
 });
-
-function Home() {
-  return (
-    <SiteShell className="home">
-      <Hero />
-      <Proof />
-      <ReelStack />
-      <BookSection />
-      <Services />
-      <BeforeAfter />
-      <Reviews />
-      <Gallery />
-      <Faq />
-      <FinalCta />
-    </SiteShell>
-  );
-}
