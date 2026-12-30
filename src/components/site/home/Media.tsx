@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { BookFlow } from "../booking/BookFlow";
 import { FadeUp, TextReveal } from "../anim";
 
@@ -18,7 +19,9 @@ export function BookSection() {
         </div>
         <FadeUp delay={0.15}>
           <p className="mt-5 text-base text-s-muted sm:text-lg">
-            Pick your vehicle, services and a time. No payment needed to book.
+            {BRAND.hasBackend
+              ? "Pick your vehicle, services and a time. No payment needed to book."
+              : "Pick your vehicle, services and a day, then send it to us on Instagram."}
           </p>
         </FadeUp>
       </header>

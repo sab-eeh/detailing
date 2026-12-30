@@ -7,7 +7,7 @@ export const BUSINESS = {
   name: BRAND.productName,
   city: BRAND.location,
   address: BRAND.location,
-  phone: BRAND.phone.display,
+  phone: BRAND.phone?.display ?? "",
   email: "",
   hours: [
     { day: "Monday – Friday", time: "8:00 AM – 6:00 PM" },
@@ -29,167 +29,9 @@ export type ServiceInfo = {
   priceTo: number;
 };
 
-export const SERVICES: ServiceInfo[] = [
-  {
-    slug: "full-detail",
-    name: "Full Detail",
-    short: "Complete interior and exterior reset for daily drivers and weekend cars.",
-    description:
-      "A meticulous top-to-bottom detail: hand wash, decontamination, machine-applied sealant, and a full interior deep clean with steam and leather care.",
-    ideal:
-      "Owners who want their vehicle back to showroom condition before a sale, trip, or season change.",
-    includes: [
-      "Two-bucket hand wash and foam pre-soak",
-      "Iron and tar decontamination",
-      "Clay bar treatment",
-      "6-month paint sealant",
-      "Interior vacuum, steam and shampoo",
-      "Leather clean and condition",
-      "Glass, trim and tire dressing",
-    ],
-    durationHours: 4,
-    priceFrom: 349,
-    priceTo: 549,
-  },
-  {
-    slug: "ceramic-coating",
-    name: "Ceramic Coating",
-    short: "Multi-year gloss and protection bonded to your paint.",
-    description:
-      "Professional-grade ceramic coating applied after full paint preparation. Delivers deep gloss, hydrophobic protection and easier maintenance for years.",
-    ideal:
-      "Owners of new or well-kept vehicles who want long-term protection and less time washing.",
-    includes: [
-      "Paint preparation",
-      "Surface decontamination",
-      "Paint correction where required",
-      "Ceramic coating application",
-      "Wheel faces and glass coating",
-      "Final inspection",
-    ],
-    durationHours: 6,
-    priceFrom: 899,
-    priceTo: 2400,
-  },
-  {
-    slug: "paint-correction",
-    name: "Paint Correction",
-    short: "Remove swirls, haze and light scratches with machine polishing.",
-    description:
-      "Single- or multi-stage machine polishing to restore clarity and depth. Every vehicle is paint-depth measured before correction begins.",
-    ideal:
-      "Dark-colored vehicles with visible swirl marks, or anyone preparing for ceramic coating.",
-    includes: [
-      "Paint depth measurement",
-      "Test spot to set the process",
-      "One- to three-stage machine polish",
-      "Panel wipe and inspection",
-      "Sealant top coat",
-    ],
-    durationHours: 8,
-    priceFrom: 499,
-    priceTo: 1500,
-  },
-  {
-    slug: "paint-protection-film",
-    name: "Paint Protection Film",
-    short: "Self-healing film against rock chips and road debris.",
-    description:
-      "Precision-cut, self-healing urethane film installed on high-impact areas or the full vehicle. Nearly invisible and backed by manufacturer warranty.",
-    ideal: "Performance and highway-driven vehicles exposed to rock chips.",
-    includes: [
-      "Front-end or full-body coverage options",
-      "Computer-cut patterns",
-      "Wrapped edges where possible",
-      "Self-healing top coat",
-      "Post-install inspection",
-    ],
-    durationHours: 12,
-    priceFrom: 1800,
-    priceTo: 6500,
-  },
-  {
-    slug: "interior-detail",
-    name: "Interior Detail",
-    short: "Deep clean and protection for every interior surface.",
-    description:
-      "Steam cleaning, extraction, and conditioning for seats, carpets, and trim. Ideal for family vehicles and lease returns.",
-    ideal: "Families, pet owners, and lease returns.",
-    includes: [
-      "Full vacuum and compressed-air blowout",
-      "Steam clean of vents and crevices",
-      "Carpet and seat extraction",
-      "Leather clean and condition",
-      "Interior UV protectant",
-      "Odor treatment",
-    ],
-    durationHours: 3,
-    priceFrom: 199,
-    priceTo: 349,
-  },
-  {
-    slug: "maintenance-detail",
-    name: "Maintenance Detail",
-    short: "Keep coated and protected vehicles looking new.",
-    description:
-      "A safe maintenance wash and refresh designed for vehicles that already have coating or PPF. Recommended every 4–6 weeks.",
-    ideal: "Existing ceramic coating and PPF customers.",
-    includes: [
-      "pH-neutral hand wash",
-      "Coating-safe decontamination",
-      "Ceramic booster top-up",
-      "Quick interior refresh",
-      "Wheel and tire clean",
-    ],
-    durationHours: 2,
-    priceFrom: 129,
-    priceTo: 199,
-  },
-  {
-    slug: "fleet-detailing",
-    name: "Fleet / Commercial Detailing",
-    short: "Scheduled detailing for company vehicles and dealer inventory.",
-    description:
-      "Recurring on-site detailing for fleets, dealerships, and commercial vehicles with consolidated invoicing.",
-    ideal: "Dealerships, property managers, and service companies with 5+ vehicles.",
-    includes: [
-      "On-site service",
-      "Recurring schedule",
-      "Per-vehicle condition notes",
-      "Consolidated monthly invoicing",
-    ],
-    durationHours: 2,
-    priceFrom: 79,
-    priceTo: 149,
-  },
-];
+export const SERVICES: ServiceInfo[] = BRAND.services;
 
-export const FAQ = [
-  {
-    q: "Do you come to me?",
-    a: `Yes. We detail at your home or workplace across Dallas-Fort Worth, including ${BRAND.cities.join(", ")}. You can also drop your car off.`,
-  },
-  {
-    q: "How do I get an exact price?",
-    a: `Text photos to ${BRAND.phone.display} with the year, make, model and your ZIP code. Size and condition decide the final price.`,
-  },
-  {
-    q: "How long does ceramic coating last?",
-    a: "We offer a 3-year ceramic coating. Regular maintenance washes help it keep its gloss.",
-  },
-  {
-    q: "Do I need paint correction before ceramic coating?",
-    a: "A coating locks in whatever is underneath, so swirls and haze should come out first. We check the paint and only recommend correction when it needs it.",
-  },
-  {
-    q: "How should I prepare my vehicle?",
-    a: "Take personal items out of the cabin and trunk. No need to wash it first.",
-  },
-  {
-    q: "¿Hablan español?",
-    a: "Sí. Llámanos, mándanos un texto o escríbenos por Instagram en español.",
-  },
-];
+export const FAQ = BRAND.faq;
 
 export const POLICIES = [
   "Appointments are available Monday–Saturday during business hours.",
@@ -213,50 +55,7 @@ export type AddonInfo = {
 };
 
 // Optional extras that can be added to any booking. Prices are flat, in USD.
-export const ADDONS: AddonInfo[] = [
-  {
-    slug: "engine-bay",
-    name: "Engine bay detail",
-    description: "Degrease, steam and dress the engine bay.",
-    price: 79,
-    durationHours: 0.5,
-  },
-  {
-    slug: "headlight-restoration",
-    name: "Headlight restoration",
-    description: "Remove haze and yellowing, then UV-seal.",
-    price: 99,
-    durationHours: 0.5,
-  },
-  {
-    slug: "pet-hair-removal",
-    name: "Pet hair removal",
-    description: "Extra extraction for embedded pet hair.",
-    price: 59,
-    durationHours: 0.5,
-  },
-  {
-    slug: "odor-treatment",
-    name: "Odor treatment",
-    description: "Ozone treatment for smoke and lingering odors.",
-    price: 89,
-    durationHours: 0.5,
-  },
-  {
-    slug: "glass-coating",
-    name: "Glass coating",
-    description: "Hydrophobic coating on all exterior glass.",
-    price: 69,
-    durationHours: 0.5,
-  },
-  {
-    slug: "wheel-off-coating",
-    name: "Wheels-off ceramic coating",
-    description: "Wheels removed and coated inside and out.",
-    price: 249,
-    durationHours: 1,
-  },
-];
+export const ADDONS: AddonInfo[] = BRAND.addons;
 
 export const addonBySlug = (slug: string) => ADDONS.find((a) => a.slug === slug);
 

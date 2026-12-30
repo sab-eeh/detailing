@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  redirect,
   useRouter,
   HeadContent,
   Scripts,
@@ -70,6 +71,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    // Brands without a database have no accounts or dashboard to show.
+    if (!BRAND.hasBackend && /^\/(auth|account|admin|reset-password)(\/|$)/.test(location.pathname))
+      throw redirect({ to: "/" });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -84,12 +90,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ...(BRAND.isConcept ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:site_name", content: BRAND.productName },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero-foam.webp" },
+      { property: "og:image", content: BRAND.seo.image },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: BRAND.favicon },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -108,7 +114,7 @@ const THEME_SCRIPT = `try{if(localStorage.getItem("site-theme")==="light")delete
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-brand={BRAND.id} suppressHydrationWarning>
       <head>
         {/* Apply the saved site theme before first paint to avoid a flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

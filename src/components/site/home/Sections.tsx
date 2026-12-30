@@ -8,26 +8,16 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BRAND } from "@/lib/brand";
+import { BRAND, MESSAGE } from "@/lib/brand";
 import { useServiceCatalog } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { FAQ } from "@/lib/knowledge";
 import { cn } from "@/lib/utils";
 import { ease, FadeUp, Img, TextReveal } from "../anim";
 
-/** Stills from Radiant Rides' own reels. Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
-const SERVICE_IMAGES: [RegExp, string][] = [
-  [/ceramic|coating/, "detail-ceramic"],
-  [/correction|polish/, "detail-polish"],
-  [/film|ppf|protection/, "detail-film"],
-  [/interior|odor|odour|upholstery/, "detail-interior"],
-  [/maintenance/, "detail-maintenance"],
-  [/express|wash/, "detail-wash"],
-  [/fleet/, "detail-fleet"],
-  [/executive|full|premium/, "detail-full"],
-];
+/** Catalog slugs are owner-defined in the database, so match on keywords; first hit wins. */
 const serviceImage = (slug: string) =>
-  SERVICE_IMAGES.find(([re]) => re.test(slug))?.[1] ?? "detail-full";
+  BRAND.serviceImages.find(([re]) => re.test(slug))?.[1] ?? BRAND.serviceImageFallback;
 
 function SectionHead({ title, intro, id }: { title: string; intro?: string; id: string }) {
   return (
@@ -87,7 +77,7 @@ export function Services() {
               </AnimatePresence>
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
               <span className="glass absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-sm font-bold text-s-ink">
-                About {s.durationHours} hours
+                {BRAND.hasBackend ? `About ${s.durationHours} hours` : "Drop-off"}
               </span>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -199,9 +189,7 @@ export function Faq() {
             />
           </div>
           <FadeUp delay={0.15}>
-            <p className="mt-6 max-w-sm text-lg text-s-muted">
-              Anything else? Text us at {BRAND.phone.display}.
-            </p>
+            <p className="mt-6 max-w-sm text-lg text-s-muted">Anything else? {MESSAGE.ask}</p>
           </FadeUp>
         </div>
         <FadeUp delay={0.1}>

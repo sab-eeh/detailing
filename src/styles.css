@@ -413,6 +413,16 @@
   --s-glass-shadow: 0 10px 40px rgb(0 0 0 / 0.45);
   --s-glass-hi: rgb(255 255 255 / 0.14);
 }
+/* Refine Detail is a black and white brand: the cars bring the color. */
+:root[data-brand="refine"] {
+  --s-brand: #141414;
+  --s-ice: #8a8a86;
+}
+:root[data-brand="refine"][data-theme="dark"],
+[data-brand="refine"] .theme-dark {
+  --s-brand: #f1f0ec;
+  --s-ice: #9d9c97;
+}
 html:has(.site) {
   background: var(--s-bg);
   scroll-behavior: smooth;
@@ -551,6 +561,10 @@ html:has(.site) {
     background: var(--s-brand);
     color: var(--s-on-brand);
     box-shadow: 0 8px 24px color-mix(in oklab, var(--s-brand) 35%, transparent);
+  }
+  /* A white button would glow with the tinted shadow. */
+  [data-brand="refine"] .s-btn-brand {
+    box-shadow: none;
   }
   .s-btn-ghost {
     border: 1px solid var(--s-line);

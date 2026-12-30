@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <g id="r" fill="currentColor"><path d="M0 0H180C222 0 250 28 250 64C250 100 224 129 188 131L250 196H170L98 129H62V196H0V93H158C174 93 184 84 184 70C184 56 174 46 158 46H0Z"/></g>
+    <g id="word" fill="currentColor">
+      <path d="M0 0H180C222 0 250 28 250 64C250 100 224 129 188 131L250 196H170L98 129H62V196H0V93H158C174 93 184 84 184 70C184 56 174 46 158 46H0Z"/>
+      <path d="M272 0H487V45H272ZM272 80H459V121H329V155H487V196H272Z"/>
+      <path d="M512 0H722V45H512ZM512 80H688V121H568V196H512Z"/>
+      <path d="M750 0H807V196H750Z"/>
+      <path d="M834 0H877L1016 118V0H1074V196H1023L834 41ZM834 74L891 121V196H834Z"/>
+      <path d="M1099 0H1320V45H1099ZM1099 80H1290V121H1153V155H1320V196H1099Z"/>
+    </g>
+    <g id="sub" fill="none" stroke="currentColor" stroke-width="14">
+      <path d="M340 260H382A28 28 0 0 1 382 316H340ZM537 260H469V316H537M469 288H530M582 260H657M620 260V323M693 323L735 260L777 323M709 303H761M847 253V323M917 253V316H985"/>
+    </g>
+  </defs>
+  <symbol id="emblem" viewBox="0 0 250 196"><use href="#r"/></symbol>
+  <symbol id="wordmark" viewBox="0 0 1320 196"><use href="#word"/></symbol>
+  <symbol id="logo" viewBox="0 0 1320 323"><use href="#word"/><use href="#sub"/></symbol>
+</svg>

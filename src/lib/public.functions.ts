@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { BRAND } from "./brand";
 import {
   bookingDayBounds,
   businessLocalToIso,
@@ -34,6 +35,7 @@ let catalogMemo: { at: number; data: ServiceInfo[] } | undefined;
 
 export const getServiceCatalog = createServerFn({ method: "GET" }).handler(
   async (): Promise<ServiceInfo[]> => {
+    if (!BRAND.hasBackend) return SERVICES;
     if (catalogMemo && Date.now() - catalogMemo.at < 30_000) return catalogMemo.data;
     const serviceRoleKey =
       process.env["SUPABASE_SERVICE_ROLE_KEY"] || process.env["SUPABASE_PUBLISHABLE_KEY"];

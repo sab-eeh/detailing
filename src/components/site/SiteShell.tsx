@@ -10,7 +10,7 @@ import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Moon, Sun, UserRound } fr
 import { useEffect, useState, type ReactNode } from "react";
 import { DetailingMark } from "@/components/admin/DetailingMark";
 import { supabase } from "@/integrations/supabase/client";
-import { BRAND, SMS_HREF, TEL_HREF } from "@/lib/brand";
+import { BRAND, MESSAGE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease } from "./anim";
 
@@ -108,6 +108,7 @@ function useActiveSection() {
 function useAccountLink() {
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
+    if (!BRAND.hasBackend) return;
     supabase.auth
       .getSession()
       .then(({ data }) => setSignedIn(!!data.session))
@@ -223,10 +224,10 @@ function Nav() {
 
             <div className="flex items-center gap-1.5 sm:gap-2">
               <a
-                href={SMS_HREF}
+                {...MESSAGE.link}
                 className="mr-2 hidden items-center gap-2 text-sm font-semibold opacity-90 transition-opacity hover:opacity-100 xl:inline-flex"
               >
-                <MessageCircle className="size-4" aria-hidden /> {BRAND.phone.display}
+                <MessageCircle className="size-4" aria-hidden /> {MESSAGE.short}
               </a>
               <button
                 type="button"
@@ -249,14 +250,16 @@ function Nav() {
                   {theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 </span>
               </button>
-              <Link
-                to={account.to}
-                title={account.label}
-                className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 lg:grid"
-              >
-                <UserRound className="size-[18px]" aria-hidden />
-                <span className="sr-only">{account.label}</span>
-              </Link>
+              {BRAND.hasBackend && (
+                <Link
+                  to={account.to}
+                  title={account.label}
+                  className="hidden size-10 place-items-center rounded-full transition-colors hover:bg-current/10 lg:grid"
+                >
+                  <UserRound className="size-[18px]" aria-hidden />
+                  <span className="sr-only">{account.label}</span>
+                </Link>
+              )}
               <Link
                 to="/"
                 hash="booking"
@@ -350,13 +353,15 @@ function Nav() {
             >
               <div className="flex items-center justify-between gap-3">
                 <ThemeToggle />
-                <Link
-                  to={account.to}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex items-center gap-2 text-sm font-semibold"
-                >
-                  <UserRound className="size-4 text-s-brand" aria-hidden /> {account.label}
-                </Link>
+                {BRAND.hasBackend && (
+                  <Link
+                    to={account.to}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold"
+                  >
+                    <UserRound className="size-4 text-s-brand" aria-hidden /> {account.label}
+                  </Link>
+                )}
               </div>
               <Link
                 to="/"
@@ -367,11 +372,10 @@ function Nav() {
                 Book a detail
               </Link>
               <a
-                href={SMS_HREF}
+                {...MESSAGE.link}
                 className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold"
               >
-                <MessageCircle className="size-4 text-s-brand" aria-hidden /> Text{" "}
-                {BRAND.phone.display}
+                <MessageCircle className="size-4 text-s-brand" aria-hidden /> {MESSAGE.label}
               </a>
             </motion.div>
           </motion.div>
@@ -389,9 +393,7 @@ function Footer() {
           <Link to="/" aria-label={`${BRAND.productName} home`} className="block w-fit">
             <DetailingMark className="h-10 text-s-ink" />
           </Link>
-          <p className="mt-4 max-w-sm text-s-muted">
-            {BRAND.tagline} Mobile and drop-off detailing, booked online or by text.
-          </p>
+          <p className="mt-4 max-w-sm text-s-muted">{BRAND.footerLine}</p>
           <p className="mt-3 flex items-center gap-2 text-sm text-s-muted">
             <MapPin className="size-4 text-s-brand" aria-hidden /> {BRAND.location}
           </p>
@@ -413,8 +415,11 @@ function Footer() {
           <p className="text-sm font-bold">Contact</p>
           <ul className="mt-4 space-y-2.5 text-s-muted">
             <li>
-              <a href={TEL_HREF} className="hover:text-s-ink">
-                Call or text {BRAND.phone.display}
+              <a
+                href={BRAND.phone ? `tel:${BRAND.phone.tel}` : MESSAGE.link.href}
+                className="hover:text-s-ink"
+              >
+                {BRAND.phone ? `Call or text ${BRAND.phone.display}` : MESSAGE.label}
               </a>
             </li>
             <li>
@@ -432,11 +437,13 @@ function Footer() {
                 Book online
               </Link>
             </li>
-            <li>
-              <Link to="/auth" className="hover:text-s-ink">
-                Sign in
-              </Link>
-            </li>
+            {BRAND.hasBackend && (
+              <li>
+                <Link to="/auth" className="hover:text-s-ink">
+                  Sign in
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

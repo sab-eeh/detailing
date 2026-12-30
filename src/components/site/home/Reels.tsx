@@ -49,7 +49,7 @@ function ReelPanel({
       )}
     >
       <img
-        src={`/images/reel-${reel.id}.webp`}
+        src={reel.poster}
         alt=""
         loading="lazy"
         decoding="async"
@@ -61,7 +61,7 @@ function ReelPanel({
       {active && (
         <video
           ref={video}
-          src={`/videos/reel-${reel.id}.mp4`}
+          src={reel.video}
           muted
           playsInline
           autoPlay={playing}

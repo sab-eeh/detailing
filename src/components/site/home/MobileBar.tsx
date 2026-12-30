@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, Instagram, MessageCircle, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BRAND, SMS_HREF, TEL_HREF } from "@/lib/brand";
+import { BRAND, MESSAGE, TEL_HREF } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const item =
@@ -32,11 +32,24 @@ export function MobileBar() {
         away && "translate-y-full",
       )}
     >
-      <div className="mx-auto grid max-w-xl grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)] items-center gap-1">
-        <a href={TEL_HREF} aria-label="Call" className={item}>
-          <Phone className="size-6" aria-hidden />
-        </a>
-        <a href={SMS_HREF} aria-label="Text" className={item}>
+      <div
+        className={cn(
+          "mx-auto grid max-w-xl items-center gap-1",
+          TEL_HREF
+            ? "grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,2fr)]"
+            : "grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,2fr)]",
+        )}
+      >
+        {TEL_HREF && (
+          <a href={TEL_HREF} aria-label="Call" className={item}>
+            <Phone className="size-6" aria-hidden />
+          </a>
+        )}
+        <a
+          {...MESSAGE.link}
+          aria-label={BRAND.phone ? "Text" : "Message on Instagram"}
+          className={item}
+        >
           <MessageCircle className="size-6" aria-hidden />
         </a>
         <a

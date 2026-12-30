@@ -9,8 +9,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
 
-const title = `${BRAND.productName} Auto Detailing | ${BRAND.location}`;
-const description = `${BRAND.tagline} Mobile and drop-off interior, exterior and ceramic detailing in ${BRAND.location}.`;
+const { title, description, image } = BRAND.seo;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
@@ -21,9 +20,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/hero-foam.webp" },
+      { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/images/hero-foam.webp" },
+      { name: "twitter:image", content: image },
     ],
   }),
   component: Home,

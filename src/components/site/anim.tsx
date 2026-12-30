@@ -127,10 +127,12 @@ export function Img({
   sizes?: string;
   priority?: boolean;
 }) {
+  // Shared photos live in public/images; brand media is passed as an absolute path.
+  const base = name.startsWith("/") ? name : `/images/${name}`;
   return (
     <img
-      src={`/images/${name}.webp`}
-      srcSet={`/images/${name}-800.webp 800w, /images/${name}.webp 1600w`}
+      src={`${base}.webp`}
+      srcSet={`${base}-800.webp 800w, ${base}.webp 1600w`}
       sizes={sizes}
       alt={alt}
       className={className}
