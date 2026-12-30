@@ -756,37 +756,183 @@ html:has(.site) {
   }
 }
 
-/* Radiant Rides landing page: always light, black and sky blue from the logo. */
+/* ---------- Radiant Rides ----------
+   Black gloss, white and the foam blue of the logo. Photography sits on dark bands
+   (.radiant-dark); reading and forms sit on light ones. */
 :root:has(.radiant),
 :root[data-theme="dark"]:has(.radiant) {
-  background: #ffffff;
+  background: #07090c;
   color-scheme: light;
 }
-.site.radiant {
+.site.radiant,
+.radiant-light {
   --s-bg: #ffffff;
   --s-card: #ffffff;
-  --s-card-2: #eef7fd;
+  --s-card-2: #eff5f9;
   --s-ink: #0b0d10;
   --s-muted: #4d5660;
-  --s-line: rgb(11 13 16 / 0.12);
+  --s-line: rgb(11 13 16 / 0.14);
   --s-brand: #4db5f2;
-  --s-on-brand: #0b0d10;
-  --s-solid: #0b0d10;
+  --s-on-brand: #07090c;
+  --s-solid: #07090c;
   --s-on-solid: #ffffff;
+  --r-focus: #0b6fae;
+}
+.site.radiant {
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.site.radiant.radiant-dark,
+.radiant-dark {
+  --s-bg: #07090c;
+  --s-card: #12171d;
+  --s-card-2: #0d1116;
+  --s-ink: #ffffff;
+  --s-muted: #a9b4bf;
+  --s-line: rgb(255 255 255 / 0.16);
+  --s-solid: #ffffff;
+  --s-on-solid: #07090c;
+  --r-focus: #8fd2fb;
+  background: var(--s-bg);
+  color: var(--s-ink);
 }
 .site.radiant :focus-visible {
-  outline-color: #0b6fae;
+  outline: 2px solid var(--r-focus);
+  outline-offset: 3px;
+}
+.site.radiant [tabindex="-1"]:focus-visible {
+  outline: none;
+}
+/* Set wide, like the lettering in the logo. */
+.site.radiant .r-display {
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.site.radiant h3 {
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.site.radiant .s-btn {
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: 0.625rem;
+  box-shadow: none;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.site.radiant .s-btn:hover:not(:disabled) {
+  transform: none;
+}
+.site.radiant .s-btn-brand:hover {
+  background: #7ccafa;
+}
+.site.radiant .s-btn-line {
+  border: 1px solid color-mix(in srgb, var(--s-ink) 45%, transparent);
+  color: var(--s-ink);
+}
+.site.radiant .s-btn-line:hover {
+  border-color: var(--s-ink);
+  background: color-mix(in srgb, var(--s-ink) 8%, transparent);
+}
+.r-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--s-brand);
+  text-underline-offset: 0.3em;
+}
+.r-link:hover {
+  text-decoration-color: currentColor;
 }
 .radiant-field {
   width: 100%;
-  min-height: 3rem;
+  min-height: 3.25rem;
   border: 1px solid rgb(11 13 16 / 0.45);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   background: #ffffff;
-  padding: 0.65rem 0.9rem;
-  font-size: 16px;
-  color: var(--s-ink);
+  padding: 0.7rem 0.95rem;
+  font-size: 1.0625rem;
+  color: #0b0d10;
+  transition: border-color 0.15s;
+}
+.radiant-field:hover {
+  border-color: #0b0d10;
+}
+.radiant-field[aria-invalid="true"] {
+  border-color: #b3261e;
+  box-shadow: 0 0 0 1px #b3261e;
 }
 .radiant-field::placeholder {
   color: #6a737d;
+}
+/* Hero: the dull layer is wiped off the photo once, on load. */
+.r-hero-photo {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 30%);
+  mask-image: linear-gradient(to top, transparent, #000 30%);
+}
+@media (min-width: 64rem) {
+  .r-hero-photo {
+    -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.25) 14%, #000 42%);
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.25) 14%, #000 42%);
+  }
+}
+.r-hero-dull {
+  filter: grayscale(0.85) contrast(0.72) brightness(0.8) blur(2px);
+  animation: r-wipe 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.45s both;
+}
+@keyframes r-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes r-menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes r-menu-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.r-menu[data-state="open"] {
+  animation: r-menu-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.r-menu[data-state="closed"] {
+  animation: r-menu-out 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+/* Native disclosure, eased where the browser can animate to auto height. */
+.r-faq {
+  interpolate-size: allow-keywords;
+}
+.r-faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.3s allow-discrete;
+}
+.r-faq[open]::details-content {
+  height: auto;
+}
+.r-faq summary::-webkit-details-marker {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-hero-dull {
+    display: none;
+  }
+  .r-menu[data-state],
+  .r-faq::details-content {
+    animation: none;
+    transition: none;
+  }
 }

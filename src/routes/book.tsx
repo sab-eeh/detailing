@@ -1,10 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { BookFlow } from "@/components/site/booking/BookFlow";
 import { SiteShell } from "@/components/site/SiteShell";
 import { BRAND } from "@/lib/brand";
 import { serviceCatalogOptions } from "@/lib/catalog";
+import { hasBackend } from "@/lib/backend";
 
 export const Route = createFileRoute("/book")({
+  // Online booking needs the database. Without one, visitors go to the quote form instead.
+  beforeLoad: () => {
+    if (!hasBackend()) throw redirect({ to: "/", hash: "quote", statusCode: 302 });
+  },
   loader: ({ context }) => context.queryClient.ensureQueryData(serviceCatalogOptions),
   validateSearch: (s: Record<string, unknown>): { service?: string } =>
     typeof s["service"] === "string" ? { service: s["service"] } : {},
