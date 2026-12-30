@@ -39,7 +39,7 @@ export const BRAND = {
 export const CLIENT = {
   name: "Radiant Rides",
   fullName: "Radiant Rides Auto Detailing",
-  siteUrl: "https://radiant-rides-detailing.vercel.app",
+  siteUrl: "https://radiant-rides-dfw.vercel.app",
   phone: "(469) 655-4407",
   phoneE164: "+14696554407",
   instagram: { handle: "radiantrides2025", url: "https://www.instagram.com/radiantrides2025/" },
