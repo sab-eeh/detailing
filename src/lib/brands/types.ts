@@ -33,10 +33,14 @@ export type Brand = {
   /** The business whose sample data fills the demo. */
   demoBusiness: { name: string; disclaimer: string };
   seo: { title: string; description: string; image: string };
+  /** Header, menu and footer links to home page sections. */
+  nav: { hash: string; label: string }[];
   hero: {
     lead: string;
     video: { wide: string; mobile: string };
     poster: { wide: string; mobile: string };
+    /** Screens that get the mobile (vertical) clip. */
+    mobileMedia: string;
   };
   footerLine: string;
   closing: { title: string; text: string };

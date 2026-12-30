@@ -14,11 +14,7 @@ import { BRAND, MESSAGE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { ease } from "./anim";
 
-const NAV = [
-  { hash: "reels", label: "Reels" },
-  { hash: "services", label: "Services" },
-  { hash: "faq", label: "FAQ" },
-] as const;
+const NAV = BRAND.nav;
 
 const THEMES = [
   { id: "light", label: "Light", Icon: Sun },
@@ -95,7 +91,11 @@ function useActiveSection() {
     );
     if (!els.length) return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      (entries) =>
+        entries.forEach((e) =>
+          // Leaving a section clears it, so nothing stays marked back at the top.
+          setActive((cur) => (e.isIntersecting ? e.target.id : cur === e.target.id ? null : cur)),
+        ),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     els.forEach((e) => io.observe(e));
@@ -320,7 +320,7 @@ function Nav() {
               className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-s-brand/15 blur-[100px]"
             />
             <ul className="relative flex-1">
-              {[...NAV, { hash: "booking", label: "Book" } as const].map((n, i) => (
+              {[...NAV, { hash: "booking", label: "Book" }].map((n, i) => (
                 <motion.li
                   key={n.hash}
                   className="border-b border-s-line"

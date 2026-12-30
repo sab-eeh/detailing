@@ -43,10 +43,18 @@ export const refine: Brand = {
       "Driven by perfection. Paint protection film, vinyl wraps, ceramic coating, paint correction and detailing in Aubrey, Texas.",
     image: `${ASSETS}/shop.webp`,
   },
+  nav: [
+    { hash: "about", label: "About" },
+    { hash: "services", label: "Services" },
+    { hash: "faq", label: "FAQ" },
+    { hash: "contact", label: "Contact" },
+  ],
   hero: {
     lead: "Paint protection film, wraps, ceramic and detailing in Aubrey, Texas. Professional results without premium prices.",
     video: { wide: `${ASSETS}/hero-wide.mp4`, mobile: `${ASSETS}/hero-mobile.mp4` },
     poster: { wide: `${ASSETS}/hero-wide.webp`, mobile: `${ASSETS}/hero-mobile.webp` },
+    // The wide film would lose most of the car on an upright tablet.
+    mobileMedia: "(max-width: 767px), (orientation: portrait)",
   },
   footerLine: "Paint protection film, wraps, ceramic and detailing in Aubrey, Texas.",
   closing: {

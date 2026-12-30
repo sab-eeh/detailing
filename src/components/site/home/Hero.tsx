@@ -7,9 +7,6 @@ import { TextReveal } from "../anim";
 
 const at = (delay: number) => ({ animationDelay: `${delay}s` });
 
-const SHADE =
-  "linear-gradient(180deg, rgb(7 8 10 / 0.62) 0, rgb(7 8 10 / 0.12) 26%, rgb(7 8 10 / 0.18) 42%, rgb(7 8 10 / 0.72) 78%, rgb(7 8 10) 100%)";
-
 /** Full-bleed clip of the business at work. The poster paints first; the loop fades over it once it plays. */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -34,7 +31,7 @@ export function Hero() {
     >
       <motion.div aria-hidden className="absolute inset-0 -z-10" style={{ scale: zoom }}>
         <picture>
-          <source media="(max-width: 767px)" srcSet={BRAND.hero.poster.mobile} />
+          <source media={BRAND.hero.mobileMedia} srcSet={BRAND.hero.poster.mobile} />
           <img
             src={BRAND.hero.poster.wide}
             alt=""
@@ -51,17 +48,14 @@ export function Hero() {
           playsInline
           preload="auto"
         >
-          <source src={BRAND.hero.video.mobile} type="video/mp4" media="(max-width: 767px)" />
+          <source src={BRAND.hero.video.mobile} type="video/mp4" media={BRAND.hero.mobileMedia} />
           <source src={BRAND.hero.video.wide} type="video/mp4" />
         </video>
       </motion.div>
 
-      {/* The sky in this clip is bright: shade the header, then the lower left where the copy sits. */}
-      <div aria-hidden className="absolute inset-0 -z-10" style={{ backgroundImage: SHADE }} />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(7_8_10/0.6),transparent_62%)] max-md:hidden"
-      />
+      {/* Shade the header, then the lower left where the copy sits. Strength is set per brand in styles.css. */}
+      <div aria-hidden className="hero-shade absolute inset-0 -z-10" />
+      <div aria-hidden className="hero-side absolute inset-0 -z-10 max-md:hidden" />
 
       <motion.div
         style={{ opacity: fade }}
@@ -73,7 +67,7 @@ export function Hero() {
             onMount
             delay={0.2}
             text={BRAND.tagline}
-            className="display max-w-[13em] text-[clamp(2.1rem,5vw,4.6rem)] max-[379px]:text-[1.75rem] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-[1.9rem]"
+            className="display max-w-[13em] text-[length:var(--hero-title,clamp(2.1rem,5vw,4.6rem))] max-[379px]:text-[1.75rem] [@media(max-height:500px)]:max-w-none [@media(max-height:500px)]:text-[1.9rem]"
           />
         </div>
         <p

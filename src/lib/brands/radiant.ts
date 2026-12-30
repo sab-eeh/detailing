@@ -41,10 +41,16 @@ export const radiant: Brand = {
       "Where your car feels brand new again. Mobile and drop-off interior, exterior and ceramic detailing in Dallas-Fort Worth, TX.",
     image: "/images/hero-foam.webp",
   },
+  nav: [
+    { hash: "reels", label: "Reels" },
+    { hash: "services", label: "Services" },
+    { hash: "faq", label: "FAQ" },
+  ],
   hero: {
     lead: "Interior, exterior and ceramic coating across Dallas-Fort Worth. We come to you, or you drop it off.",
     video: { wide: "/videos/hero-foam-1080.mp4", mobile: "/videos/hero-foam-mobile.mp4" },
     poster: { wide: "/images/hero-foam.webp", mobile: "/images/hero-foam-mobile.webp" },
+    mobileMedia: "(max-width: 767px)",
   },
   footerLine:
     "Where your car feels brand new again. Mobile and drop-off detailing, booked online or by text.",

@@ -21,7 +21,7 @@ function TickerRow() {
 
 export function Proof() {
   return (
-    <section aria-label="At a glance">
+    <section id="about" aria-label="At a glance">
       <div className="flex overflow-hidden border-y border-s-line py-5 sm:py-6" aria-hidden>
         <div className="flex w-max animate-marquee motion-reduce:animate-none">
           <TickerRow />
@@ -49,7 +49,7 @@ export function Proof() {
 
 export function FinalCta() {
   return (
-    <section aria-labelledby="cta-title" className="px-5 pb-20 sm:px-8 sm:pb-28">
+    <section id="contact" aria-labelledby="cta-title" className="px-5 pb-20 sm:px-8 sm:pb-28">
       <div className="mx-auto flex max-w-[76rem] flex-col items-center border-t border-s-line pt-16 text-center sm:pt-24">
         <svg
           viewBox={BRAND.logo.full.viewBox}
